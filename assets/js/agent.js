@@ -158,13 +158,17 @@
     busy = Site.busy = true; stopped = false; zh = /[\u4e00-\u9fff]/.test(q); clearChips();
     say(q, 'you'); if (home) rest(); $('#run').textContent = 'Stop';
     try {
-      let calls;
-      if (Site.brain && Site.brain.on) {
-        const wait = say(L('Thinking.', '想一下。'), 'soft'), r = await Site.brain.ask(q); wait.remove(); check();
-        say(r.raw, 'act'); say(`${r.tokens} tokens in ${(r.ms / 1000).toFixed(1)} s`, 'soft'); calls = r.calls;
-        if (r.unsure) { say(L("The model tried to answer from memory. I don't let it talk about Tianbao without looking, so the script takes this one.", '模型想凭记忆回答。关于天宝的事，我不让它不看页面就开口，这题交给脚本。'), 'soft'); calls = script(q); }
-      } else calls = script(q);
-      for (const [name, args] of calls.slice(0, 4)) { await ACTIONS[name](args, q); check(); }
+      const steps = q.split(/\s*(?:[,;]?\s*\band then\b|[,;]?\s*\bthen\b|,\s*and\b|[;；]|，?然后|，?接着)\s*/i).filter(x => x.trim()).slice(0, 4);
+      for (const step of steps) {
+        let call;
+        if (Site.brain && Site.brain.on) {
+          const wait = say(L('Weighing it up.', '掂量一下。'), 'soft'), r = await Site.brain.ask(step); wait.remove(); check();
+          say(r.top.slice(0, 3).filter((x, i) => !i || x[1] >= .01).map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join(', ') + `. ${(r.ms / 1000).toFixed(1)} s.`, 'soft');
+          if (r.top[0][1] < .5) { done(L("I'm not sure. Which one do you want?", '我拿不准，你想要哪个？')); const z = zh; for (const [want, c] of r.want) Site.brain.chip(want[0].toUpperCase() + want.slice(1), () => drive(() => { zh = z; return ACTIONS[c[0]](c[1], step); })); return; }
+          call = r.call;
+        } else call = script(step)[0];
+        await ACTIONS[call[0]](call[1], step); check();
+      }
     } catch (e) { if (e !== Stop) { fail(L('Something broke. Try again.', '出了点问题，再试一次。')); console.error(e); } else fail(L('You took the mouse back.', '你把鼠标拿回去了。')); }
     finally { busy = Site.busy = false; stopped = false; $('#run').textContent = 'Run'; const y0 = scrollY; const go = () => { if (!busy && Math.abs(scrollY - y0) > 40) { removeEventListener('scroll', go); home = true; rest(); } }; addEventListener('scroll', go, { passive: true }); }
   }

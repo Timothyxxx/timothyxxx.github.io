@@ -1,48 +1,61 @@
 /* The second brain: LFM2.5-230M by Liquid AI, running in the visitor's browser. 210 MB with WebGPU, 400 MB without.
-   Nothing downloads until they ask for it, and nothing they type leaves the page. */
+   Nothing downloads until they ask for it, and nothing they type leaves the page.
+   brain-worker.js explains how the model decides. This file holds what it reads, the switch, and the grading. */
 (function () {
-  const { $, esc } = Site, btn = $('#brain'), log = $('#log'), A = Site.agent;
-  const FILE = document.currentScript.dataset.worker;
+  const { $, esc } = Site, FILE = document.currentScript.dataset.worker, btn = $('#brain'), log = $('#log'), A = Site.agent;
   let worker, ready = false, loading = false, gpu = false, n = 0; const wait = {};
 
-  /* What the model is told. Action names and arguments are exactly those in agent.js. */
-  const str = (description, en) => ({ type: 'string', description, ...(en ? { enum: en } : {}) });
-  const fn = (name, description, properties = {}) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required: Object.keys(properties) } } });
-  const TOOLS = [
-    fn('find_papers', "Search Tianbao's papers by topic, co-author, venue or year.", { query: str('A topic, a person, a venue or a year') }),
-    fn('copy_email', "Copy Tianbao's email address, to contact or write to him."),
-    fn('show', 'Show a part of the page about Tianbao.', { what: str('Which part', ['about', 'advisors', 'internships', 'education', 'awards', 'friend', 'reading_lists', 'links', 'tasks']) }),
-    fn('set_sky', 'Make the page dark (night) or bright (day).', { mode: str('night or day', ['night', 'day']) }),
-    fn('point_at_photo', 'Point at the red cap in the photo.'),
-    fn('move_cube', 'Make the robot arm put the cube in the ring.'),
-    fn('swim', 'Change how the swimmer in the lake swims.', { stroke: str('The stroke', ['butterfly', 'backstroke', 'breaststroke', 'freestyle']) }),
-    fn('see_page_as', 'Show the page the way an agent sees it.', { view: str('marks or tree', ['marks', 'tree']) }),
-    fn('praise', 'Say something nice about Tianbao.'),
-    fn('give_up', 'Use this when the request cannot be done with the other tools.')
-  ];
-  const SYSTEM = "You are the agent living on the homepage of Tianbao Xie, a researcher. You act on the page by calling tools. For each request call the tool that fits, or several in order. If nothing fits, call give_up. If the visitor is only greeting you or making small talk, reply with one short friendly sentence and no tool.";
-  const ENUM = Object.fromEntries(TOOLS.map(t => [t.function.name, t.function.parameters.properties]));
+  /* Each action: its name and arguments in agent.js, what a visitor wants from it, and things they might say.
+     The 24 graded requests at the bottom must never appear here. */
+  const O = {
+    find_papers: [['find_papers'], 'find, read or ask about his papers and research projects', ['Which papers are about tables?', 'papers with Lingpeng Kong', 'What did he publish at EMNLP in 2022?', 'Is there a paper on code generation?', 'What is OpenCUA?', 'Tell me about Text2Reward', 'Binder', 'his most recent work', '找一下关于代码的论文', '他和余涛写了什么', 'UnifiedSKG 是什么']],
+    copy_email: [['copy_email', {}], 'contact him or get his email address', ['I want to send him a message', 'What is the best way to contact him?', 'his email please', 'How do I get in touch with Tianbao?', 'Can I email him?', '给他发邮件', '联系方式是什么', '我有事找他']],
+    advisors: [['show', { what: 'advisors' }], 'know who supervised his PhD', ['Who was his supervisor?', 'Which professors guided him?', 'his PhD mentors', 'Who did he study under?', '他的导师是谁', '他跟哪个老师读博', 'Who was his teacher?']],
+    internships: [['show', { what: 'internships' }], 'know which companies he worked at', ['Has he worked in industry?', 'What jobs has he had?', 'his work experience', 'Was he ever at Alibaba?', '他在哪里实习过', '他在哪些公司待过']],
+    education: [['show', { what: 'education' }], 'know which university he went to', ['Which university did he go to?', 'What degree does he have?', 'Does he have a PhD?', 'his education', '他是哪个学校毕业的', '他本科在哪读的', 'his school']],
+    awards: [['show', { what: 'awards' }], 'know what prizes and honours he won', ['Has he received any prizes?', 'What honours does he have?', 'his fellowships and scholarships', '他得过什么奖', '他有什么荣誉']],
+    friend: [['show', { what: 'friend' }], 'know about his friend, the other man in the photo', ['Who is his friend?', 'Who is sitting beside him?', 'Tell me about Fuxuan Wei', 'Who is the man on the left?', '旁边那个人是谁', '他的好朋友是谁']],
+    about: [['show', { what: 'about' }], 'know in general who Tianbao is', ['Who is Tianbao Xie?', 'Tell me about him', 'What does he do?', 'Give me a short introduction', '介绍一下他', '天宝是谁', '他是干什么的']],
+    night: [['set_sky', { mode: 'night' }], 'make the page dark', ['Switch to dark mode', 'I want to see the stars', 'Make it evening', 'Make the page darker', 'lights off please', '打开夜间模式', '变成晚上', '黑一点']],
+    day: [['set_sky', { mode: 'day' }], 'make the page bright again', ['Switch to light mode', 'I want to see the sun', 'Make it morning', 'Make the page brighter', 'lights on please', '打开白天模式', '变成白天', '亮一点']],
+    point_at_photo: [['point_at_photo', {}], 'have the red cap in the photo pointed out', ['Which one is the red cap?', 'Click the cap in the photo', 'Who is wearing the red cap?', 'find the cap', '指一下红帽子', '红帽子在哪']],
+    move_cube: [['move_cube', {}], 'have the robot arm put the cube in the ring', ['Use the robot arm', 'Move the cube to the ring', 'Make the robot do something', 'pick up the cube', '让机械臂把方块放进圈里', '动一下机械臂']],
+    butterfly: [['swim', { stroke: 'butterfly' }], 'see the swimmer do butterfly', ['Swim butterfly', 'Show me the butterfly stroke', '游一下蝶泳']],
+    backstroke: [['swim', { stroke: 'backstroke' }], 'see the swimmer do backstroke', ['Swim backstroke', 'Can he swim on his back?', '游一下仰泳']],
+    breaststroke: [['swim', { stroke: 'breaststroke' }], 'see the swimmer do breaststroke', ['Swim breaststroke', 'Swim like a frog', '游一下蛙泳']],
+    freestyle: [['swim', { stroke: 'freestyle' }], 'see the swimmer do freestyle', ['Swim freestyle', 'Show me the front crawl', '游一下自由泳']],
+    marks: [['see_page_as', { view: 'marks' }], 'see the page with numbered marks on every button', ['Put marks on the page', 'Label everything I can click', 'Show the page the way an agent sees it', '给按钮标上数字', '看看 agent 眼里的页面']],
+    tree: [['see_page_as', { view: 'tree' }], 'see the accessibility tree of the page', ['Open the accessibility tree', 'What does a screen reader see?', 'a11y tree', '看一下无障碍树']],
+    praise: [['praise', {}], 'hear a compliment about him', ['Praise him', 'Give him a compliment', 'Tell me why he is great', 'Flatter Tianbao a little', '夸夸他', '说点他的好话', 'Compliment Tianbao for me']],
+    links: [['show', { what: 'links' }], 'open his profile on another site', ['Where is his GitHub?', 'Google Scholar link', 'Is he on LinkedIn?', 'his X account', 'Does he have Twitter?', '他的推特在哪', '他的谷歌学术']],
+    reading_lists: [['show', { what: 'reading_lists' }], 'see the reading lists he keeps for other researchers', ['Does he keep any reading lists?', 'Where is his list on world models?', '他整理的阅读清单']],
+    tasks: [['show', { what: 'tasks' }], 'play with the tasks on this page', ['Give me something to try', 'Is there a game here?', 'I am bored', 'How does the benchmark on this page work?', '有什么好玩的', '我想试试那些任务', 'Let me play']],
+    small_talk: [['say'], 'say hello, thanks or goodbye, or make small talk', ['good morning', 'How are you?', 'thank you so much', 'see you later', 'hey there', 'Are you a robot?', "lovely day, isn't it", '你好', '谢谢', '再见', '你是谁', 'Tell me something funny']],
+    give_up: [['give_up', {}], 'ask for something that has nothing to do with this website', ['What is the capital of Peru?', 'Buy me a coffee', 'Play some music', 'What is his phone number?', 'How much money does he make?', 'Is he single?', 'Write an essay for me', 'What is 17 times 23?', 'Translate this into French', '帮我点外卖', '今天股票怎么样', '给我写段代码', '讲个故事']]
+  };
+  const K = Object.keys(O), HINT = 4;
+  const PROMPTS = K.map(k => `Visitors who want to ${O[k][1]} say things like:\n${O[k][2].map(x => '- ' + x + '\n').join('')}- `);
+  const CHAT = "You are a small, cheerful agent who lives in a cabin on Tianbao Xie's homepage. Reply in one short sentence, in the visitor's language.";
+  const idOf = ([name, a = {}]) => ({ show: a.what, set_sky: a.mode, swim: a.stroke, see_page_as: a.view, say: 'small_talk' })[name] || name;
 
-  function parse(text, q) {
-    const clean = text.replace(/<\|im_end\|>|<\|endoftext\|>/g, '').trim(), m = clean.match(/<\|tool_call_start\|>([\s\S]*?)(<\|tool_call_end\|>|$)/), body = m ? m[1] : /^\[?\w+\(.*\)\]?$/s.test(clean) ? clean : '', calls = [];
-    for (const c of body.matchAll(/(\w+)\(((?:[^()"']|"[^"]*"|'[^']*')*)\)/g)) {
-      const spec = ENUM[c[1]]; if (!spec) continue; const args = {}; let ok = true;
-      for (const a of c[2].matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (spec[a[1]]) args[a[1]] = a[2] ?? a[3];
-      for (const [k, v] of Object.entries(spec)) if (v.enum && !v.enum.includes(args[k])) { const near = v.enum.find(e => String(args[k] || '').toLowerCase().includes(e.replace(/s$/, ''))); if (near) args[k] = near; else ok = false; }
-      if (ok) calls.push([c[1], args]);
-    }
-    const raw = (m ? m[1] : clean).slice(0, 300) || '(nothing)';
-    if (calls.length) return { raw, calls };
-    // Small talk is fine. Facts about a real person from a 230M model are not.
-    const personal = /\b(he|his|him|tianbao|xie)\b|他|天宝/i.test(q) || /\b(he|his|tianbao|xie)\b|他|天宝/i.test(clean);
-    if (!body && clean && !personal) return { raw, calls: [['say', { text: clean.replace(/\s+/g, ' ').slice(0, 220) }]] };
-    return { raw, calls: [['give_up', {}]], unsure: true };
-  }
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });
-  const prompt = q => ({ tools: TOOLS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] });
-  async function ask(q) { const r = await send({ type: 'ask', ...prompt(q) }); return { ...parse(r.text, q), tokens: r.tokens, ms: r.ms, prompt: r.prompt }; }
+  function rank(scores, hint) {   // turns the model's scores into percentages, best first
+    const s = scores.map((x, i) => x + (K[i] === hint ? HINT : 0)), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
+    return e.map((x, i) => [K[i], x / z]).sort((a, b) => b[1] - a[1]);
+  }
+  const callOf = (id, q) => { const [name, args] = O[id][0]; return [name, args || (name === 'find_papers' ? { query: q } : {})]; };
+  /* The script's keyword match goes in as a hint. The model still decides. */
+  async function ask(q) {
+    const h = idOf(A.script(q)[0]), r = await send({ type: 'weigh', q }), top = rank(r.scores, h === 'give_up' ? '' : h), id = top[0][0], call = callOf(id, q);
+    if (id === 'small_talk') {
+      const t = (await send({ type: 'chat', messages: [{ role: 'system', content: CHAT }, { role: 'user', content: q }] })).text.trim().split(/(?<=[.!?。！？])\s*/)[0].slice(0, 160);
+      // Small talk is fine. Facts about a real person from a model this small are not.
+      if (t && !/\b(he|his|him|tianbao|xie|born|papers?)\b|他|天宝/i.test(t)) call[1] = { text: t };
+    }
+    return { call, top, ms: r.ms, want: top.slice(0, 2).map(([k]) => [O[k][1], callOf(k, q)]) };
+  }
 
-  function chip(label, f) { const p = document.createElement('p'), b = document.createElement('button'); p.className = 'try'; b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { p.remove(); f(); }); p.append(b); log.append(p); log.scrollTop = log.scrollHeight; return p; }
+  function chip(label, f) { let p = log.lastElementChild; if (!p || !p.classList.contains('try')) { p = document.createElement('p'); p.className = 'try'; log.append(p); } const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { p.remove(); f(); }); p.append(b); log.scrollTop = log.scrollHeight; }
   function set(on) { brain.on = on && ready; btn.textContent = brain.on ? 'Model' : 'Script'; btn.classList.toggle('lm', brain.on); btn.setAttribute('aria-label', `The agent's brain is ${brain.on ? 'a small language model' : 'a script'}. Switch`); }
   function load() {
     loading = true; A.chips(); const line = A.line('Fetching the model.', 'soft'), bar = document.createElement('progress'); bar.max = 1; line.after(bar); log.scrollTop = log.scrollHeight;
@@ -51,43 +64,44 @@
     worker.onerror = () => quit('The model could not start. Your network may block jsDelivr or Hugging Face, or the browser may be too old. The script keeps the job.');
     worker.onmessage = ({ data: d }) => {
       if (d.type === 'progress') { bar.value = d.loaded / d.total; line.textContent = d.loaded < d.total ? `${Math.round(d.loaded / 1e6)} of ${Math.round(d.total / 1e6)} MB. You can scroll around while it loads.` : 'Unpacking.'; }
-      else if (d.type === 'warming') { bar.removeAttribute('value'); line.textContent = gpu ? 'Waking it up.' : 'It is reading its instructions. Without WebGPU this takes a while, but only once.'; }
-      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = d.device === 'webgpu' ? 'Awake, on your graphics card. Ask me anything about this page.' : 'Awake, on your processor. Expect a few seconds of thinking.'; set(true); chip('Grade both brains on 24 requests', grade); }
+      else if (d.type === 'reading') { bar.value = d.i / d.n; line.textContent = `Reading what visitors say, list ${d.i + 1} of ${d.n}.${gpu ? '' : ' Without WebGPU this is slow, but it happens once.'}`; }
+      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = `Awake, on your ${gpu ? 'graphics card' : 'processor'}. There are ${K.length} things I can do. For each one I ask how likely you would be to say what you just said, and I do the likeliest.`; set(true); chip('Grade both brains on 24 requests', grade); }
       else if (d.type === 'answer') { wait[d.id][0](d); delete wait[d.id]; }
       else if (d.type === 'error') { if (d.id && wait[d.id]) { wait[d.id][1](new Error(d.message)); delete wait[d.id]; } else quit('The model could not be loaded: ' + d.message.slice(0, 140) + ' The script keeps the job.'); }
     };
-    worker.postMessage({ type: 'load', gpu, first: prompt('hi') });
+    worker.postMessage({ type: 'load', gpu, prompts: PROMPTS });
   }
 
-  /* Both brains, same requests, graded on the action they choose. None of these appear in the prompt. */
+  /* Script, model and both together, on the same requests, graded on the action they choose. */
   const T = [
-    ['Find his robotics paper', 'find_papers'], ['Which papers did he write with Victor Zhong?', 'find_papers', a => /zhong/i.test(a.query)], ['What did he publish at NeurIPS in 2024?', 'find_papers', a => /neurips|2024/i.test(a.query)], ['Is there anything on clicking the right pixel?', 'find_papers'], ['找一下机器人的论文', 'find_papers'],
+    ['Find his robotics paper', 'find_papers'], ['Which papers did he write with Victor Zhong?', 'find_papers'], ['What did he publish at NeurIPS in 2024?', 'find_papers'], ['Is there anything on clicking the right pixel?', 'find_papers'], ['找一下机器人的论文', 'find_papers'],
     ['How do I get hold of him?', 'copy_email'], ['I want to write to him', 'copy_email'], ['他的邮箱是什么', 'copy_email'],
-    ['It is too bright in here', 'set_sky', a => a.mode === 'night'], ['Turn off the sun', 'set_sky', a => a.mode === 'night'], ['关灯', 'set_sky', a => a.mode === 'night'], ['Bring back the daylight', 'set_sky', a => a.mode === 'day'],
-    ['Who supervised his PhD?', 'show', a => a.what === 'advisors'], ['Which companies has he been at?', 'show', a => a.what === 'internships'], ['他拿过什么奖', 'show', a => a.what === 'awards'], ['Who is the other person in the picture?', 'show', a => a.what === 'friend'],
-    ['Let me see some backstroke', 'swim', a => a.stroke === 'backstroke'], ['Can the arm drop that block into the circle?', 'move_cube'], ['Where is the red hat?', 'point_at_photo'], ['Show me the numbered boxes you see', 'see_page_as', a => a.view === 'marks'],
-    ['say hi', 'say'], ['How is your day going?', 'say'], ['What does he earn?', 'give_up'], ['Order me a pizza', 'give_up']
+    ['It is too bright in here', 'night'], ['Turn off the sun', 'night'], ['关灯', 'night'], ['Bring back the daylight', 'day'],
+    ['Who supervised his PhD?', 'advisors'], ['Which companies has he been at?', 'internships'], ['他拿过什么奖', 'awards'], ['Who is the other person in the picture?', 'friend'],
+    ['Let me see some backstroke', 'backstroke'], ['Can the arm drop that block into the circle?', 'move_cube'], ['Where is the red hat?', 'point_at_photo'], ['Show me the numbered boxes you see', 'marks'],
+    ['say hi', 'small_talk'], ['How is your day going?', 'small_talk'], ['What does he earn?', 'give_up'], ['Order me a pizza', 'give_up']
   ];
-  const right = ([, tool, ok], calls) => calls.length > 0 && calls[0][0] === tool && (!ok || ok(calls[0][1]));
   async function grade() {
-    if (!ready || A.busy) return; const line = A.line('Grading.', 'soft'), miss = []; let lm = 0, sc = 0, ms = 0;
-    for (let i = 0; i < T.length; i++) {
-      const r = await ask(T[i][0]); ms += r.ms; const a = right(T[i], r.calls) && !r.unsure, b = right(T[i], A.script(T[i][0])); lm += a; sc += b; if (!a) miss.push(`${T[i][0]}  ->  ${r.raw}`);
-      line.textContent = `Request ${i + 1} of ${T.length}. Model ${lm}, script ${sc}.`; log.scrollTop = log.scrollHeight;
+    if (!ready || A.busy) return; const line = A.line('Grading.', 'soft'), miss = []; let script = 0, model = 0, both = 0, ms = 0;
+    for (const [i, [q, want]] of T.entries()) {
+      const r = await send({ type: 'weigh', q }), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, h === 'give_up' ? '' : h)[0][0];
+      ms += r.ms; script += h === want; model += alone === want; both += told === want; if (told !== want) miss.push(`${q}  ->  ${told}, not ${want}`);
+      line.textContent = `Request ${i + 1} of ${T.length}. Script ${script}, model ${model}, together ${both}.`; log.scrollTop = log.scrollHeight;
     }
-    line.textContent = `The language model got ${lm} of ${T.length}, at ${(ms / T.length / 1000).toFixed(1)} s each. The script got ${sc}.`; line.className = 'end';
-    if (miss.length) { const d = document.createElement('details'); d.innerHTML = `<summary>What the model got wrong</summary>${miss.map(m => `<p class="act">${esc(m)}</p>`).join('')}`; line.after(d); }
-    brain.last = { lm, sc, ms, miss };
+    line.className = 'end'; line.textContent = `Out of ${T.length}, the script got ${script}, the model on its own ${model}, and the model with the script's hints ${both}. That is how I run. ${(ms / T.length / 1000).toFixed(1)} s each.`;
+    if (miss.length) { const d = document.createElement('details'); d.innerHTML = `<summary>What I got wrong</summary>${miss.map(m => `<p class="act">${esc(m)}</p>`).join('')}`; line.after(d); }
+    brain.last = { script, model, both, ms, miss }; log.scrollTop = log.scrollHeight;
   }
 
   $('#give-brain').addEventListener('click', () => btn.click());
   btn.addEventListener('click', async () => {
     if (A.busy || loading) return; if (ready) { set(!brain.on); A.chips(); A.line(brain.on ? 'Language model on.' : 'Back to the script.', 'soft'); if (brain.on) chip('Grade both brains on 24 requests', grade); return; }
     A.chips(); try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (_) { gpu = false; }
+    let here = false; try { here = (await (await caches.open('transformers-cache')).keys()).some(r => r.url.includes(gpu ? 'model_q4.onnx_data' : 'model_q4f32.onnx_data')); } catch (_) { /* no cache to look in */ }
     const mb = gpu ? 210 : 400;
-    A.line(`I run on a small script. I can think with a real language model instead: LFM2.5-230M by Liquid AI. It is about ${mb} MB from Hugging Face, downloaded once, and then it runs here in your browser. What you type stays on this page.`);
+    A.line(`I run on a small script. I can think with a real language model instead: LFM2.5-230M by Liquid AI. ${here ? 'It is already in your browser from last time.' : `It is about ${mb} MB from Hugging Face, downloaded once.`} It runs here in your browser, and what you type stays on this page.`);
     if (!gpu) A.line('This browser has no WebGPU, so the file is larger and I will think slowly.', 'soft');
-    chip(`Download ${mb} MB and switch`, load);
+    chip(here ? 'Switch' : `Download ${mb} MB and switch`, load);
   });
-  const brain = Site.brain = { on: false, ask, grade, parse, load, tests: T, get ready() { return ready; } }; set(false);
+  const brain = Site.brain = { on: false, ask, grade, load, chip, idOf, tests: T, get ready() { return ready; } }; set(false);
 })();
