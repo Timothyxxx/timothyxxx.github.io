@@ -60,7 +60,7 @@
   function rank(q) {
     let toks = N(q).split(/[^a-z0-9\-.]+/).flatMap(t => t.includes('-') ? [t, ...t.split('-')] : [t]).filter(t => t && !STOP.has(t)); const extra = []; Object.keys(SYN).forEach(k => { if (/[a-z]/.test(k) ? toks.some(t => t === k || t === k + 's' || t === k + 'ing') : q.includes(k)) extra.push(...SYN[k].split(' ')); }); toks = toks.filter(t => !ASK.has(t));
     const all = [...toks.map(t => [t, 1]), ...extra.map(t => [t, 1.500])], docs = papers.map(p => p.id + ' ' + Site.paperList.hay[p.id]);
-    return papers.map((p, i) => { let s = 0; all.forEach(([t, w]) => { const re = new RegExp('\\b' + t.replace(/[.\-]/g, '\\$&') + (t.length < 3 ? '\\b' : '')), has = d => re.test(d) || (t.length > 4 && d.includes(t)), df = docs.filter(has).length; if (df && has(docs[i])) s += w * Math.log(1 + papers.length / df) * (p.id === t ? 2.500 : N(p.title + ' ' + (p.short || '')).includes(t) ? 1.600 : 1); }); return [s, p]; }).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]);
+    return papers.map((p, i) => { let s = 0; all.forEach(([t, w]) => { const re = new RegExp('(^|[^a-z])' + t.replace(/[.\-]/g, '\\$&') + (t.length < 4 ? '(?![a-z])' : '')), has = d => re.test(d), df = docs.filter(has).length; if (df && has(docs[i])) s += w * Math.log(1 + papers.length / df) * (p.id === t ? 2.500 : N(p.title + ' ' + (p.short || '')).includes(t) ? 1.600 : 1); }); return [s, p]; }).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]);
   }
   /* ---- reading what people type: a typo is not a new word ---- */
   let vocab;
@@ -73,7 +73,7 @@
   const stem = w => w.replace(/(ings?|ed|e?s|ers?|e|d)$/, '');   // another form of a known word is not a typo either
   const fix = q => q.replace(/[A-Za-z]{5,}/g, t => {
     const w = t.toLowerCase(); if (words().has(w) || Site.known.has(w)) return t; const max = w.length >= 8 ? 2 : 1; let best = null, d0 = max + 1;
-    for (const v of words()) if (v[0] === w[0]) { const d = apart(w, v, max); if (d < d0) { d0 = d; best = v; } } return best && stem(best) !== stem(w) ? best : t;
+    for (const v of words()) if (v[0] === w[0]) { const d = apart(w, v, max); if (d < d0) { d0 = d; best = v; } } return best && (stem(w) === w || stem(best) !== stem(w)) ? best : t;
   });
   // What is left of a request once the asking is taken away.
   const ASK = new Set('something anything about there have has had look looking search want need see pls please related regarding topic topics thing things stuff list give got us we i im my your our good most best famous research study studies project projects he hes his did done kind type using use used now then please also just really very so but if tell us'.split(' '));
@@ -210,7 +210,7 @@
     if (CHAT.test(q.trim())) return [['say', {}]];
     const n = N(q), hit = R => { const r = R.find(x => x[0].test(q)); return r && [r[1], r[2] ? r[2](q) : {}]; };
     if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) return [['show', { what: 'friend' }]];
-    if (people.some(p => n.includes(p[1])) || (/\bwith\b|by|和|与|跟/.test(q) && people.some(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }))) return [['find_papers', { query: q }]];
+    if (people.some(p => n.includes(p[1])) || ((/\bwith\b|\bby\b|和|与|跟/.test(q) || n.trim().split(/\s+/).length < 3) && people.some(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }))) return [['find_papers', { query: q }]];
     const r = hit(RULES); if (r) return [r];
     const top = rank(q), wants = /paper|论文|publication|publish/.test(n);
     if (/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b|first.author|lead author|一作|第一作者/.test(n) || wants || (top.length && top[0][0] > 2.600)) return [['find_papers', { query: q }]];

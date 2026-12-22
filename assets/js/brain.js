@@ -45,7 +45,7 @@
 
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });
   function rank(scores, hint) {   // turns the model's scores into percentages, best first
-    const s = scores.map((x, i) => x + (PRIOR[K[i]] || 0) + (K[i] === hint ? HINT : 0)), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
+    const s = scores.map((x, i) => x + (PRIOR[K[i]] || 0) + (K[i] !== hint ? 0 : hint === 'find_papers' ? HINT + 4 : HINT))   // a word straight out of a paper says a lot, m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
     return e.map((x, i) => [K[i], x / z]).sort((a, b) => b[1] - a[1]);
   }
   const callOf = (id, q) => { const [name, args] = O[id][0]; return [name, args || (name === 'find_papers' ? { query: q } : {})]; };
