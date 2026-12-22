@@ -6,7 +6,7 @@
 
 No dependencies. Edit content.json to add papers or news.
 """
-import html, json, random, re, sys, urllib.request
+import hashlib, html, json, random, re, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -206,6 +206,9 @@ js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace(
 for key, val in {"PAPERS": papers(), "CHIPS": chips(), "NEWS": news(), "LAND": land(), "BLADES": blades(), "CABIN": cabin(),
                  "CLOUD": CLOUD, "STATS": stats, "STATS_NOTE": stats_note, "DATA": js(data), "LD": js(ld), "COUNT": str(len(C["papers"]))}.items():
     t = t.replace("{{" + key + "}}", val)
+# Fingerprint styles and scripts, so a new page never runs with an old cached file.
+t = re.sub(r'(href|src)="(assets/[\w./-]+\.(?:css|js))"',
+           lambda m: f'{m[1]}="{m[2]}?v={hashlib.sha256((ROOT / m[2]).read_bytes()).hexdigest()[:8]}"', t)
 assert "{{" not in t, re.findall(r"\{\{.*?\}\}", t)
 (ROOT / "index.html").write_text(t, "utf8")
 (ROOT / "llms.txt").write_text(llms(), "utf8")
