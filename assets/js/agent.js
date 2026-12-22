@@ -9,8 +9,7 @@
   const Stop = Symbol('stop'), check = () => { if (stopped) throw Stop; };
   const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = pal.style.opacity = home && away ? 0 : 1; pal.style.transform = me.style.transform; };
   // The little person looks where it is going. While it works it walks, and its ring turns.
-  const look = (dx, dy) => { const d = Math.hypot(dx, dy) || 1; pal.style.setProperty('--ex', (dx / d * 1.500).toFixed(1) + 'px'); pal.style.setProperty('--ey', (dy / d * 1.200).toFixed(1) + 'px'); };
-  const work = on => { busy = Site.busy = on; pal.classList.toggle('busy', on); if (!on) look(0, 0); };
+  const work = on => { busy = Site.busy = on; pal.classList.toggle('busy', on); };
   // At home it waits beside the prompt, or under it on a phone, and it is out of sight when the prompt is.
   function rest() {
     const r = win.getBoundingClientRect(), side = innerWidth - r.right > 86; away = r.bottom < 110 || r.top > innerHeight - 110;
@@ -24,7 +23,7 @@
   async function think(t) { check(); say(t); Site.logAction('...', t, 'agent'); await sleep(calm.matches ? 120 : 420); check(); }
 
   async function move(tx, ty, size = 40) {
-    home = false; const sx = x, sy = y, D = Math.hypot(tx - sx, ty - sy); if (D < 2) return; look(tx - sx, ty - sy);
+    home = false; const sx = x, sy = y, D = Math.hypot(tx - sx, ty - sy); if (D < 2) return;
     if (calm.matches) { x = tx; y = ty; put(); return; }
     const ms = clamp(170 + 135 * Math.log2(1 + D / size), 220, 950), bend = (Math.random() - .5) * D * .34, nx = -(ty - sy) / D, ny = (tx - sx) / D, t0 = performance.now();   // Fitts's law, more or less
     await new Promise(res => { (function f(t) { const k = clamp((t - t0) / ms, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, b = Math.sin(Math.PI * e) * bend; x = sx + (tx - sx) * e + nx * b; y = sy + (ty - sy) * e + ny * b; put(); k < 1 && !stopped ? requestAnimationFrame(f) : res(); })(t0); });

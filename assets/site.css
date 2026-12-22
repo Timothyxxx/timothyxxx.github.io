@@ -163,21 +163,16 @@ time{font-variant-numeric:tabular-nums}
 @media (max-width:1180px){[data-view=blame] #doc{translate:none}[data-view=blame] [data-b]::before{position:static;display:block;width:auto;text-align:left;margin-top:8px}[data-view=blame] .paper::before{grid-column:1/-1}}
 
 /* overlays */
-/* the agent's own cursor: a violet pointer, and a round portrait that trails after it, 1.8 times its width */
+/* the agent's own cursor: a violet pointer, and a small ring that trails after it and turns while it works */
 #agent,#buddy{position:fixed;left:0;top:0;z-index:80;pointer-events:none;will-change:transform;transform:translate(-160px,-160px)}
 #agent svg{display:block;width:20.600px;height:21.800px;overflow:visible;filter:drop-shadow(0 1px 1.500px #0004);transform-origin:0 0;transition:transform .12s}
 #agent path{fill:var(--agent);stroke:#fff;stroke-width:14;stroke-linejoin:miter;stroke-miterlimit:6;paint-order:stroke}#agent.down svg{transform:scale(.82)}
-#buddy{width:51px;height:51px;margin:20px 0 0 12px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px #0002,0 3px 9px #0003;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .2s}
-#buddy::before{content:"";position:absolute;inset:2.500px;border-radius:50%;border:2px solid var(--agent)}
-#buddy.busy::before{border-color:#8f5bd640;border-top-color:var(--agent);animation:spin .9s linear infinite}@keyframes spin{to{rotate:1turn}}
-#buddy svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.kid,.kid g,.arm{transform-box:fill-box}.kid{transform-origin:50% 100%;animation:breathe 3.600s ease-in-out infinite}@keyframes breathe{50%{transform:scaleY(.975)}}
-.eyes{transform-origin:50% 50%;translate:var(--ex,0) var(--ey,0);transition:translate .15s;animation:blink 5.200s infinite}@keyframes blink{0%,94%,100%{scale:1 1}97%{scale:1 .08}}
-.leg{transform-origin:50% 0}.arm.l{transform-origin:100% 0}.arm.r{transform-origin:0 0}
-.busy .kid{animation:bob .32s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2.500%)}}
-.busy .leg,.busy .arm{animation:step .64s ease-in-out infinite}.busy .leg.r,.busy .arm.l{animation-delay:-.32s}@keyframes step{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-#buddy.down .kid{animation:none;transform:scale(1.050,.9)}
-[data-theme=dark] #buddy:not(.busy) .eyes{animation:none;scale:1 .14}
+#buddy{width:24px;height:24px;margin:18px 0 0 15px;transition:transform .24s cubic-bezier(.2,.7,.2,1),opacity .2s}
+#buddy::before,#buddy::after{content:"";position:absolute;border-radius:50%;transition:scale .16s}
+#buddy::before{inset:0;background:#fff;box-shadow:0 0 0 .5px #0002,0 2px 6px #0003}
+#buddy::after{inset:5px;border:2.500px solid var(--agent);animation:breathe 3.600s ease-in-out infinite}@keyframes breathe{50%{scale:.86}}
+#buddy.busy::after{border-color:#8f5bd638;border-top-color:var(--agent);animation:spin .8s linear infinite}@keyframes spin{to{rotate:1turn}}
+#buddy.down::before,#buddy.down::after{scale:.78}
 .target{outline:2px solid var(--agent)!important;outline-offset:4px;border-radius:3px}
 #ghost{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none;display:none}
 #marks{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;overflow:hidden}[data-view=marks] #marks{display:block}
