@@ -39,7 +39,8 @@
     return { raw, calls: [['give_up', {}]], unsure: true };
   }
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });
-  async function ask(q) { const r = await send({ type: 'ask', tools: TOOLS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] }); return { ...parse(r.text, q), tokens: r.tokens, ms: r.ms, prompt: r.prompt }; }
+  const prompt = q => ({ tools: TOOLS, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] });
+  async function ask(q) { const r = await send({ type: 'ask', ...prompt(q) }); return { ...parse(r.text, q), tokens: r.tokens, ms: r.ms, prompt: r.prompt }; }
 
   function chip(label, f) { const p = document.createElement('p'), b = document.createElement('button'); p.className = 'try'; b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { p.remove(); f(); }); p.append(b); log.append(p); log.scrollTop = log.scrollHeight; return p; }
   function set(on) { brain.on = on && ready; btn.textContent = brain.on ? 'Model' : 'Script'; btn.classList.toggle('lm', brain.on); btn.setAttribute('aria-label', `The agent's brain is ${brain.on ? 'a small language model' : 'a script'}. Switch`); }
@@ -49,12 +50,13 @@
     try { worker = new Worker(new URL(FILE, document.baseURI), { type: 'module' }); } catch (e) { return quit('This browser cannot run the model, so the script keeps the job.'); }
     worker.onerror = () => quit('The model could not start. Your network may block jsDelivr or Hugging Face, or the browser may be too old. The script keeps the job.');
     worker.onmessage = ({ data: d }) => {
-      if (d.type === 'progress') { bar.value = d.loaded / d.total; line.textContent = d.loaded < d.total ? `${Math.round(d.loaded / 1e6)} of ${Math.round(d.total / 1e6)} MB. You can scroll around while it loads.` : 'Waking it up.'; }
+      if (d.type === 'progress') { bar.value = d.loaded / d.total; line.textContent = d.loaded < d.total ? `${Math.round(d.loaded / 1e6)} of ${Math.round(d.total / 1e6)} MB. You can scroll around while it loads.` : 'Unpacking.'; }
+      else if (d.type === 'warming') { bar.removeAttribute('value'); line.textContent = gpu ? 'Waking it up.' : 'It is reading its instructions. Without WebGPU this takes a while, but only once.'; }
       else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = d.device === 'webgpu' ? 'Awake, on your graphics card. Ask me anything about this page.' : 'Awake, on your processor. Expect a few seconds of thinking.'; set(true); chip('Grade both brains on 24 requests', grade); }
       else if (d.type === 'answer') { wait[d.id][0](d); delete wait[d.id]; }
       else if (d.type === 'error') { if (d.id && wait[d.id]) { wait[d.id][1](new Error(d.message)); delete wait[d.id]; } else quit('The model could not be loaded: ' + d.message.slice(0, 140) + ' The script keeps the job.'); }
     };
-    worker.postMessage({ type: 'load', gpu });
+    worker.postMessage({ type: 'load', gpu, first: prompt('hi') });
   }
 
   /* Both brains, same requests, graded on the action they choose. None of these appear in the prompt. */
