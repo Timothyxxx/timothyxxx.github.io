@@ -1,7 +1,6 @@
-name: Publish homepage
+name: Refresh star counts
+# GitHub publishes every push to main by itself. This one only refreshes the star counts.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "17 21 * * 0"   # weekly, to refresh GitHub star counts

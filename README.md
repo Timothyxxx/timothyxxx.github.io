@@ -20,7 +20,7 @@ Then run `python3 build.py`, which writes `index.html` and `llms.txt`. It needs 
 
 ## Publish
 
-Pushing to `main` runs `.github/workflows/pages.yml`. In the repository's Settings, under Pages, set the source to "GitHub Actions" once. "Deploy from a branch" with `main` and `/` works too, because the built files are committed.
+Pushing to `main` publishes the site, because the built files are committed (Settings, Pages, "Deploy from a branch", `main` and `/`). `.github/workflows/pages.yml` runs once a week to refresh the GitHub star counts.
 
 ## Let an agent in
 
