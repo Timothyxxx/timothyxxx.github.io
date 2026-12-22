@@ -10,7 +10,9 @@ Tianbao Xie's homepage. An agent lives in the cabin and can operate the page; fi
 | Visitor statistics (countries, referrers) | your GoatCounter code in `content.json` |
 | Bio, background, section text | `src/index.html` |
 | Colours, type, layout | `assets/site.css` |
-| What the agent understands | the `plans` list in `assets/js/agent.js` |
+| What the agent can do | `ACTIONS` in `assets/js/agent.js` |
+| What the script understands | `RULES` and `LATE` in `assets/js/agent.js` |
+| The language model, its prompt and its 24 graded requests | `assets/js/brain.js`, run by `assets/js/brain-worker.js` |
 | The eight tasks | the `tasks` list in `assets/js/bench.js` |
 | The cabin and the hills | `cabin()` and `land()` in `build.py` |
 

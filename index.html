@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/ubuntu-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=57636666">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tianbao Xie","alternateName":"谢天宝","url":"https://timothyxxx.github.io/","alumniOf":[{"@type":"Organization","name":"The University of Hong Kong"},{"@type":"Organization","name":"Harbin Institute of Technology"}],"sameAs":["https://github.com/Timothyxxx","https://x.com/TianbaoX","https://scholar.google.com/citations?user=8sdGK_0AAAAJ","https://www.linkedin.com/in/tianbao-xie-40688b191/"]}</script>
+<link rel="stylesheet" href="assets/site.css?v=553e7e39">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tianbao Xie","alternateName":"谢天宝","url":"https://timothyxxx.github.io/","award":["AI25, AI innovators under 25 (2025)","Hong Kong PhD Fellowship (2022)"],"alumniOf":[{"@type":"Organization","name":"The University of Hong Kong"},{"@type":"Organization","name":"Harbin Institute of Technology"}],"sameAs":["https://github.com/Timothyxxx","https://x.com/TianbaoX","https://scholar.google.com/citations?user=8sdGK_0AAAAJ","https://www.linkedin.com/in/tianbao-xie-40688b191/"]}</script>
 <script>(function(){var r=document.documentElement;if(!r.dataset.theme)r.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
 <body>
@@ -85,9 +85,9 @@
     <div class="win" id="window">
       <div class="log" id="log" role="log" aria-label="What the agent is doing" tabindex="0">
         <p>Hello. What shall I do?</p>
-        <p class="try"><button type="button" data-task="Find his robotics paper">Find his robotics paper</button><button type="button" data-task="Which papers did he write with Victor Zhong?">Papers with Victor Zhong</button><button type="button" data-task="How do I contact him?">How do I contact him?</button><button type="button" data-task="Turn off the sun">Turn off the sun</button></p>
+        <p class="try"><button type="button" data-task="Find his robotics paper">Find his robotics paper</button><button type="button" data-task="Which papers did he write with Victor Zhong?">Papers with Victor Zhong</button><button type="button" data-task="How do I contact him?">How do I contact him?</button><button type="button" data-task="Turn off the sun">Turn off the sun</button><button type="button" id="give-brain">Give me a language model</button></p>
       </div>
-      <form id="ask"><label class="vh" for="task">Task for the agent</label><input id="task" autocomplete="off" maxlength="140" placeholder="Give it a task"><button id="run">Run</button></form>
+      <form id="ask"><button type="button" id="brain">Script</button><label class="vh" for="task">Task for the agent</label><input id="task" autocomplete="off" maxlength="140" placeholder="Give it a task"><button id="run">Run</button></form>
     </div>
     <!-- Under the floorboards: a menu that a screenshot doesn't show but the accessibility tree does.
          It appears on hover and on keyboard focus. Everything in it is a joke told by the agent in the cabin.
@@ -448,7 +448,7 @@
     <div><h3>Research internships</h3>
       <dl><dt>Qwen Team, Alibaba</dt><dd>Beijing, from November 2024, with Binyuan Hui. Computer use for Qwen2.5-VL.</dd><dt>Salesforce Research</dt><dd>Singapore, May to November 2024, with Caiming Xiong. Grounding for computer use.</dd></dl></div>
     <div><h3>Honours</h3>
-      <dl><dt>Hong Kong PhD Fellowship</dt><dd>2022</dd><dt>Kwang-Hua Scholarship</dt><dd>2021</dd><dt>National Scholarship, twice</dt><dd>2019 and 2020</dd><dt>Mathematical Contest in Modeling, Meritorious Winner</dt><dd>2020</dd></dl></div>
+      <dl><dt><a href="https://www.mittrchina.com/news/detail/16615">AI25</a>, AI innovators under 25, HongShan (Sequoia China) and MIT Technology Review China</dt><dd>2025</dd><dt>Hong Kong PhD Fellowship</dt><dd>2022</dd><dt>Kwang-Hua Scholarship</dt><dd>2021</dd><dt>National Scholarship, twice</dt><dd>2019 and 2020</dd><dt>Mathematical Contest in Modeling, Meritorious Winner</dt><dd>2020</dd></dl></div>
     <div><h3>For the community</h3>
       <dl><dt>Reviewing</dt><dd>ICLR, ACL, EMNLP, ACL Rolling Review</dd><dt>Reading lists</dt><dd><a href="https://github.com/Timothyxxx/Chain-of-ThoughtsPapers">Chain of thought</a>, <a href="https://github.com/Timothyxxx/WorldModelPapers">world models</a>, <a href="https://github.com/Timothyxxx/TestTimeTrainingPapers">test-time training</a>, <a href="https://github.com/Timothyxxx/KVCachePapers">KV cache</a>, <a href="https://github.com/Timothyxxx/RetrivalLMPapers">retrieval</a>, <a href="https://github.com/Timothyxxx/EnvInteractiveLMPapers">interactive environments</a></dd></dl></div>
   </div>
@@ -496,7 +496,8 @@
 <script src="assets/js/play.js?v=7343ce49"></script>
 <script src="assets/js/views.js?v=5f0c6109"></script>
 <script src="assets/js/trajectory.js?v=75e745a8"></script>
-<script src="assets/js/agent.js?v=7ac6fb92"></script>
+<script src="assets/js/agent.js?v=3f9b9e0d"></script>
+<script src="assets/js/brain.js?v=29308a01" data-worker="assets/js/brain-worker.js?v=7e7a25f6"></script>
 <script src="assets/js/bench.js?v=24d0d06e"></script>
 <script src="assets/js/staff.js?v=6ec64416"></script>
 <script src="assets/js/lake.js?v=74bdac3b"></script>

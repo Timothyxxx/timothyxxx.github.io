@@ -121,6 +121,10 @@ h1 span{display:block;font-size:.34em;letter-spacing:.06em;font-weight:700;margi
 #ask input:focus{outline:3px solid var(--orange);outline-offset:-3px}
 #ask button{border:0;background:#2c001e;color:#fff;font-weight:700;padding:0 clamp(18px,4cqw,34px)}
 #ask button:hover{background:var(--orange-d)}
+#ask #brain{background:#fff1de;color:#2c001e;border-right:2px solid #2c001e;padding:0 clamp(11px,1.800cqw,18px);font-size:clamp(14px,1.900cqw,16px)}
+#ask #brain:hover{background:#ffd24a}#ask #brain.lm{background:#ffd24a}
+.log .soft{color:#7a5a6e;font-size:.92em}.log progress{width:100%;height:12px;accent-color:var(--orange);margin-bottom:10px}
+.log summary{font-weight:600;text-decoration:underline;margin-bottom:6px}
 
 /* the staff entrance, under the floorboards */
 .staff{position:absolute;left:3%;right:3%;top:85.200%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px 12px;background:#2c001e;border-radius:8px;opacity:0;transition:opacity .2s}

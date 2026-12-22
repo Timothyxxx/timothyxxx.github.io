@@ -202,6 +202,7 @@ data = [{k: p.get(k) for k in ("id", "year", "title", "short", "authors", "venue
         for p in C["papers"]]
 ld = {"@context": "https://schema.org", "@type": "Person", "name": "Tianbao Xie", "alternateName": "谢天宝",
       "url": "https://timothyxxx.github.io/",
+      "award": ["AI25, AI innovators under 25 (2025)", "Hong Kong PhD Fellowship (2022)"],
       "alumniOf": [{"@type": "Organization", "name": n} for n in ("The University of Hong Kong", "Harbin Institute of Technology")],
       "sameAs": ["https://github.com/Timothyxxx", "https://x.com/TianbaoX", "https://scholar.google.com/citations?user=8sdGK_0AAAAJ",
                  "https://www.linkedin.com/in/tianbao-xie-40688b191/"]}
@@ -214,7 +215,7 @@ for key, val in {"PAPERS": papers(), "CHIPS": chips(), "LEAD": lead(), "LAND": l
                  "CLOUD": CLOUD, "STATS": stats, "STATS_NOTE": stats_note, "DATA": js(data), "LD": js(ld), "COUNT": str(len(C["papers"]))}.items():
     t = t.replace("{{" + key + "}}", val)
 # Fingerprint styles and scripts, so a new page never runs with an old cached file.
-t = re.sub(r'(href|src)="(assets/[\w./-]+\.(?:css|js))"',
+t = re.sub(r'(href|src|data-worker)="(assets/[\w./-]+\.(?:css|js))"',
            lambda m: f'{m[1]}="{m[2]}?v={hashlib.sha256((ROOT / m[2]).read_bytes()).hexdigest()[:8]}"', t)
 assert "{{" not in t, re.findall(r"\{\{.*?\}\}", t)
 (ROOT / "index.html").write_text(t, "utf8")

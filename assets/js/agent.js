@@ -1,5 +1,7 @@
-/* The agent in the cabin. No model: a keyword planner, a ranked search over the papers,
-   and a mouse that really clicks what is under it. It says FAIL when it doesn't know. */
+/* The agent in the cabin: one pair of hands, two brains.
+   A brain turns a request into actions such as find_papers(query="robots"). The script below does it with rules.
+   brain.js can swap in a small language model that runs in the visitor's browser. The hands are the same either way:
+   a mouse that really clicks what is under it. The agent says FAIL when it doesn't know. */
 (function () {
   const { $, $$, sleep, calm, papers, state, nameOf, esc, clamp } = Site;
   const me = $('#agent'), log = $('#log'), form = $('#ask'), input = $('#task'), cabin = $('.cabin'), win = $('#window');
@@ -11,6 +13,7 @@
   const L = (en, cn) => zh ? cn : en;
 
   function say(text, cls) { const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
+  function clearChips() { $$('.try', log).forEach(e => e.remove()); }
   function act(code, note) { say(code, 'act'); Site.logAction(code, note, 'agent'); }
   async function think(t) { check(); say(t); Site.logAction('...', t, 'agent'); await sleep(calm.matches ? 120 : 420); check(); }
 
@@ -71,52 +74,98 @@
   }
   const block = h => $$('.cols h3').find(e => e.textContent === h).parentElement;
 
-  /* ---- plans ---- */
-  const plans = [
-    [/praise|compliment|something nice|夸/i, async q => { $('#staff').classList.add('seen'); await click($(`#staff [data-m=${zh ? 'kua' : 'praise'}]`)); }],
-    [/\b(fax|cv|résumé|resume|phone number|instagram|wechat|facebook|buy|order|book|call him|send|salary|married|girlfriend)\b|简历|传真|微信|电话号码|买|工资|女朋友/i, async () => { await think(L('Looking for that on the page.', '在页面上找一下。')); fail(L("FAIL. That isn't on this page, and I only know this page.", 'FAIL。这个页面上没有，而我只认识这个页面。')); }],
-    [/\b(sun|sunrise|night|dark|moon|day|daytime|daylight|light mode|turn (on|off) the light)\b|太阳|夜|黑|天亮|白天|关灯|开灯/i, async q => {
-      const dark = Site.root.dataset.theme === 'dark', wantDay = /\bday|turn on|light mode|sunrise|白天|天亮|开灯/i.test(q), wantNight = !wantDay && /night|dark|moon|turn off|夜|黑|关灯/i.test(q);
-      if (dark && wantNight) return done(L('It is already night.', '已经是晚上了。')); if (!dark && wantDay) return done(L('It is already day.', '现在就是白天。'));
-      await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。')); }],
-    [/\b(e-?mail|contact|reach him|get in touch|message him|write to)\b|邮箱|邮件|联系/i, async () => { await think(L('His address is by the lake.', '邮箱在湖边。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); }],
-    [/swim|stroke|lake|butterfly|游泳|蝶泳|仰泳|蛙泳|自由泳/i, async q => { const s = /back|仰/i.test(q) ? 'backstroke' : /breast|蛙/i.test(q) ? 'breaststroke' : /free|自由/i.test(q) ? 'freestyle' : 'butterfly'; await click($(`#strokes [data-s=${s}]`)); done(L('He used to do all four. The red cap is mine.', '他以前四种泳姿都会。那顶红帽子是我的。')); }],
-    [/red cap|photo|picture|glasses|glove|照片|帽子|合影/i, () => point(true)],
-    [/\b(ring|cube|robot arm)\b|机械臂|方块/i, async () => { await think(L('I need a reward for this.', '先写个奖励函数。')); await click($('#r-tasks [data-r=ring]')); done(L('The reward is set. Now the arm works it out.', '奖励写好了，剩下交给机械臂。')); }],
-    [/\bmarks?\b|set.of.mark|标记/i, async () => { await click($('[data-view=marks]')); done(L('This is what I look at. Press Esc to go back.', '我平时看到的就是这样。按 Esc 返回。')); }],
-    [/accessib|\btree\b|无障碍树/i, async () => { await click($('[data-view=tree]')); done(L('Press Esc to go back.', '按 Esc 返回。')); }],
-    [/advis|supervis|professor|导师/i, async () => { await hover($('.bio p a[href*=taoyds]')); done(L('Tao Yu, Lingpeng Kong and Ben Kao, at HKU.', '香港大学的 Tao Yu、Lingpeng Kong 和 Ben Kao。')); }],
-    [/intern|worked (at|for)|\bjobs?\b|compan(y|ies)|salesforce|alibaba|实习|公司|工作经历/i, async () => { await hover(block('Research internships')); done(L('Salesforce Research in Singapore, then the Qwen team at Alibaba.', '先是新加坡的 Salesforce Research，后来是阿里巴巴的 Qwen 团队。')); }],
-    [/award|hono(u)?rs?|fellowship|scholarship|prize|奖/i, async () => { await hover(block('Honours')); done(L('The Hong Kong PhD Fellowship, and a few before it.', '香港博士研究生奖学金，还有之前的几项。')); }],
-    [/educat|degree|stud(y|ied)|universit|undergrad|school|学校|本科|学历|毕业|哪里读/i, async () => { await hover(block('Education')); done(L('PhD at the University of Hong Kong, after Harbin Institute of Technology.', '本科哈工大，博士在香港大学。')); }],
-    [/reading list|review(er|ing)|阅读|审稿/i, async () => { await hover(block('For the community')); done(L('Here.', '在这里。')); }],
-    [/scholar|citation|github|twitter|linkedin|引用/i, async q => { const a = $$('.social a').find(e => N(q).includes(N(e.textContent.split(' ').pop()))) || $('.social a'); await hover(a); done(L("Here is the link. I'll leave the pressing to you.", '链接在这里，点不点由你。')); }]
+  /* ---- actions: the only things the agent can do, whichever brain is asking ---- */
+  const nice = p => p.short || p.title.split(':')[0];
+  const SHOW = {
+    advisors: () => hover($('.bio p a[href*=taoyds]')).then(() => done(L('Tao Yu, Lingpeng Kong and Ben Kao, at HKU.', '香港大学的 Tao Yu、Lingpeng Kong 和 Ben Kao。'))),
+    internships: () => hover(block('Research internships')).then(() => done(L('Salesforce Research in Singapore, then the Qwen team at Alibaba.', '先是新加坡的 Salesforce Research，后来是阿里巴巴的 Qwen 团队。'))),
+    awards: () => hover(block('Honours')).then(() => done(L('AI25 in 2025, the Hong Kong PhD Fellowship, and a few before them.', '2025 年的 AI25、香港博士研究生奖学金，还有之前的几项。'))),
+    education: () => hover(block('Education')).then(() => done(L('PhD at the University of Hong Kong, after Harbin Institute of Technology.', '本科哈工大，博士在香港大学。'))),
+    reading_lists: () => hover(block('For the community')).then(() => done(L('Here.', '在这里。'))),
+    friend: () => hover($('.photo figcaption a')).then(() => done(L('Fuxuan Wei, his good friend. They wrote GL-GIN together, and that is the two of them in the photo.', '他的好朋友 Fuxuan Wei。两人一起写了 GL-GIN，照片里就是他们俩。'))),
+    about: () => hover($('.bio h2')).then(() => done(L('He builds the places where agents learn to use computers.', '他搭建让 agent 学会用电脑的环境。'))),
+    tasks: () => hover($('#tasks')).then(() => done(L('Eight tasks. Your turn.', '八个任务，轮到你了。'))),
+    links: q => hover($$('.social a').find(e => N(q).includes(N(e.textContent.split(' ').pop()))) || $('.social a')).then(() => done(L("Here is the link. I'll leave the pressing to you.", '链接在这里，点不点由你。')))
+  };
+  const ACTIONS = {
+    async find_papers({ query = '' }) {
+      const n = N(query), who = people.find(p => n.includes(p[1])) || people.find(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); });
+      const venue = (n.match(/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b/) || [])[0], year = (n.match(/\b20[12]\d\b/) || [])[0], first = /first.author|lead author|一作|第一作者/.test(n);
+      if (who) { await think(L(`Searching the list for ${who[0]}.`, `按 ${who[0]} 搜一下。`)); return filterPapers([who[0], venue, year].filter(Boolean).join(' ')); }
+      if (/\b(new|latest|recent)\b|最新|最近/.test(n)) return openPaper(papers[0]);
+      const r = rank(query.replace(/\b20[12]\d\b|neurips|iclr|icml|emnlp|colm|ijcai|acl/gi, ' '));
+      const topic = n.replace(/\b(20[12]\d|papers?|publications?|published|publish|write|wrote|from|in|of|did|he|his|him|the|show|find|me|all|what|which|any|works?|tianbao|year)\b|论文|年|的|找|看|他|发表|了|哪些|什么|一下/g, '').trim();
+      if (venue || first || (year && (!r.length || !topic))) { await think(L('I can filter for that.', '筛选一下就有。')); return filterPapers([venue && venue.toUpperCase().replace('NEURIPS', 'NeurIPS'), year].filter(Boolean).join(' '), first); }
+      if (r.length) return openPaper(r[0][1]);
+      return !query.trim() || /paper|论文|publication|work/.test(n) ? filterPapers('') : filterPapers(query);
+    },
+    async set_sky({ mode }) {
+      const dark = Site.root.dataset.theme === 'dark';
+      if (dark && mode === 'night') return done(L('It is already night.', '已经是晚上了。')); if (!dark && mode === 'day') return done(L('It is already day.', '现在就是白天。'));
+      await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。'));
+    },
+    async copy_email() { await think(L('His address is by the lake.', '邮箱在湖边。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); },
+    async swim({ stroke }) { await click($(`#strokes [data-s=${/^(butterfly|backstroke|breaststroke|freestyle)$/.test(stroke) ? stroke : 'butterfly'}]`)); done(L('He used to do all four. The red cap is mine.', '他以前四种泳姿都会。那顶红帽子是我的。')); },
+    point_at_photo: () => point(true),
+    async move_cube() { await think(L('I need a reward for this.', '先写个奖励函数。')); await click($('#r-tasks [data-r=ring]')); done(L('The reward is set. Now the arm works it out.', '奖励写好了，剩下交给机械臂。')); },
+    async see_page_as({ view: v }) { const t = v === 'tree'; await click($(t ? '[data-view=tree]' : '[data-view=marks]')); done(t ? L('Press Esc to go back.', '按 Esc 返回。') : L('This is what I look at. Press Esc to go back.', '我平时看到的就是这样。按 Esc 返回。')); },
+    show: ({ what }, q) => (SHOW[what] || SHOW.about)(q),
+    async praise() { $('#staff').classList.add('seen'); await click($(`#staff [data-m=${zh ? 'kua' : 'praise'}]`)); },
+    async say({ text }) { await press(); done(text || L('Hello. Give me something to do.', '你好，给我点事做吧。')); },
+    async give_up({ script }) {
+      await think(L('Looking for that on the page.', '在页面上找一下。'));
+      fail(script ? L("FAIL. I'm a small script. Try a paper, a co-author, a year, or how to contact him. Or give me a language model, with the button beside the box.", 'FAIL。我只是一小段脚本。可以问我论文、合作者、年份或联系方式，也可以按输入框旁边的按钮，给我换个语言模型。')
+        : L("FAIL. That isn't on this page, and I only know this page.", 'FAIL。这个页面上没有，而我只认识这个页面。'));
+    }
+  };
+
+  /* ---- the first brain: keyword rules. Same input, same output, no surprises ---- */
+  const RULES = [
+    [/praise|compliment|something nice|夸/i, 'praise'],
+    [/\b(fax|cv|résumé|resume|phone number|instagram|wechat|facebook|buy|order|book|call him|send|salary|married|girlfriend)\b|简历|传真|微信|电话号码|买|工资|女朋友/i, 'give_up'],
+    [/\b(sun|sunrise|night|dark|moon|day|daytime|daylight|light mode|turn (on|off) the light)\b|太阳|夜|黑|天亮|白天|关灯|开灯/i, 'set_sky', q => ({ mode: /\bday|turn on|light mode|sunrise|白天|天亮|开灯/i.test(q) ? 'day' : /night|dark|moon|turn off|夜|黑|关灯/i.test(q) ? 'night' : undefined })],
+    [/\b(e-?mail|contact|reach him|get in touch|message him|write to)\b|邮箱|邮件|联系/i, 'copy_email'],
+    [/swim|stroke|lake|butterfly|游泳|蝶泳|仰泳|蛙泳|自由泳/i, 'swim', q => ({ stroke: /back|仰/i.test(q) ? 'backstroke' : /breast|蛙/i.test(q) ? 'breaststroke' : /free|自由/i.test(q) ? 'freestyle' : 'butterfly' })],
+    [/red cap|photo|picture|glasses|glove|照片|帽子|合影/i, 'point_at_photo'],
+    [/\b(ring|cube|robot arm)\b|机械臂|方块/i, 'move_cube'],
+    [/\bmarks?\b|set.of.mark|标记/i, 'see_page_as', () => ({ view: 'marks' })],
+    [/accessib|\btree\b|无障碍树/i, 'see_page_as', () => ({ view: 'tree' })],
+    [/advis|supervis|professor|导师/i, 'show', () => ({ what: 'advisors' })],
+    [/intern|worked (at|for)|\bjobs?\b|compan(y|ies)|salesforce|alibaba|实习|公司|工作经历/i, 'show', () => ({ what: 'internships' })],
+    [/award|hono(u)?rs?|fellowship|scholarship|prize|奖/i, 'show', () => ({ what: 'awards' })],
+    [/educat|degree|stud(y|ied)|universit|undergrad|school|学校|本科|学历|毕业|哪里读/i, 'show', () => ({ what: 'education' })],
+    [/reading list|review(er|ing)|阅读|审稿/i, 'show', () => ({ what: 'reading_lists' })],
+    [/scholar|citation|github|twitter|linkedin|引用/i, 'show', () => ({ what: 'links' })]
   ];
-  const late = [
-    [/\b(new|news|latest|recent|recently|lately|now)\b|最新|最近|近况/i, () => openPaper(papers[0])],
-    [/\b(who|about|bio|himself|introduce|intro)\b|是谁|介绍|他是/i, async () => { await hover($('.bio h2')); done(L('He builds the places where agents learn to use computers.', '他搭建让 agent 学会用电脑的环境。')); }],
-    [/\b(test|tasks?|benchmark|play|game|try|fun)\b|好玩|玩|测试|任务/i, async () => { await hover($('#tasks')); done(L('Eight tasks. Your turn.', '八个任务，轮到你了。')); }],
-    [/^(hi|hello|hey|yo|你好|嗨)/i, async () => { await press(); done(L('Hello. Give me something to do.', '你好，给我点事做吧。')); }]
+  const LATE = [
+    [/^(please )?(say )?(hi|hello|hey|yo)\b|how are you|你好|嗨|打个?招呼/i, 'say'],
+    [/\b(new|news|latest|recent|recently|lately|now)\b|最新|最近|近况/i, 'find_papers', () => ({ query: 'latest' })],
+    [/\b(who|about|bio|himself|introduce|intro)\b|是谁|介绍|他是/i, 'show', () => ({ what: 'about' })],
+    [/\b(test|tasks?|benchmark|play|game|try|fun)\b|好玩|玩|测试|任务/i, 'show', () => ({ what: 'tasks' })]
   ];
-  async function plan(q) {
-    if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) { await hover($('.photo figcaption a')); return done(L('Fuxuan Wei, his good friend. They wrote GL-GIN together, and that is the two of them in the photo.', '他的好朋友 Fuxuan Wei。两人一起写了 GL-GIN，照片里就是他们俩。')); }
-    const n = N(q), who = people.find(p => n.includes(p[1])) || (/\bwith\b|by|和|与|跟/.test(q) && people.find(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }));
-    const venue = (n.match(/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b/) || [])[0], year = (n.match(/\b20[12]\d\b/) || [])[0], first = /first.author|lead author|一作|第一作者/.test(n);
-    if (who) { await think(L(`Searching the list for ${who[0]}.`, `按 ${who[0]} 搜一下。`)); return filterPapers([who[0], venue, year].filter(Boolean).join(' ')); }
-    for (const [re, f] of plans) if (re.test(q)) return f(q);
-    if (venue || first || (year && /paper|论文|publish/.test(n))) { await think(L('I can filter for that.', '筛选一下就有。')); return filterPapers([venue && venue.toUpperCase().replace('NEURIPS', 'NeurIPS'), year].filter(Boolean).join(' '), first); }
-    const r = rank(q), wants = /paper|论文|publication/.test(n);
-    if (r.length && (r[0][0] > 2.600 || wants)) return openPaper(r[0][1]);
-    for (const [re, f] of late) if (re.test(q)) return f(q);
-    if (wants) return filterPapers('');
-    await think(L('I looked, and nothing here matches.', '找了一圈，没有对得上的。'));
-    fail(L("FAIL. I'm a small script with no language model. Try a paper, a co-author, a year, or how to contact him.", 'FAIL。我只是一小段脚本，没有大模型。可以问我论文、合作者、年份或联系方式。'));
+  function script(q) {
+    const n = N(q), hit = R => { const r = R.find(x => x[0].test(q)); return r && [r[1], r[2] ? r[2](q) : {}]; };
+    if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) return [['show', { what: 'friend' }]];
+    if (people.some(p => n.includes(p[1])) || (/\bwith\b|by|和|与|跟/.test(q) && people.some(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }))) return [['find_papers', { query: q }]];
+    const r = hit(RULES); if (r) return [r[0] === 'give_up' ? ['give_up', {}] : r];
+    const top = rank(q), wants = /paper|论文|publication|publish/.test(n);
+    if (/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b|first.author|lead author|一作|第一作者/.test(n) || wants || (top.length && top[0][0] > 2.600)) return [['find_papers', { query: q }]];
+    return [hit(LATE) || ['give_up', { script: true }]];
   }
+
   async function run(q) {
     if (busy) { stopped = true; return; }
-    busy = Site.busy = true; stopped = false; zh = /[\u4e00-\u9fff]/.test(q); const f0 = $('.log .try'); if (f0) log.replaceChildren();
+    busy = Site.busy = true; stopped = false; zh = /[\u4e00-\u9fff]/.test(q); clearChips();
     say(q, 'you'); if (home) rest(); $('#run').textContent = 'Stop';
-    try { await plan(q); } catch (e) { if (e !== Stop) throw e; fail(L('You took the mouse back.', '你把鼠标拿回去了。')); }
+    try {
+      let calls;
+      if (Site.brain && Site.brain.on) {
+        const wait = say(L('Thinking.', '想一下。'), 'soft'), r = await Site.brain.ask(q); wait.remove(); check();
+        say(r.raw, 'act'); say(`${r.tokens} tokens in ${(r.ms / 1000).toFixed(1)} s`, 'soft'); calls = r.calls;
+        if (r.unsure) { say(L("The model tried to answer from memory. I don't let it talk about Tianbao without looking, so the script takes this one.", '模型想凭记忆回答。关于天宝的事，我不让它不看页面就开口，这题交给脚本。'), 'soft'); calls = script(q); }
+      } else calls = script(q);
+      for (const [name, args] of calls.slice(0, 4)) { await ACTIONS[name](args, q); check(); }
+    } catch (e) { if (e !== Stop) { fail(L('Something broke. Try again.', '出了点问题，再试一次。')); console.error(e); } else fail(L('You took the mouse back.', '你把鼠标拿回去了。')); }
     finally { busy = Site.busy = false; stopped = false; $('#run').textContent = 'Run'; const y0 = scrollY; const go = () => { if (!busy && Math.abs(scrollY - y0) > 40) { removeEventListener('scroll', go); home = true; rest(); } }; addEventListener('scroll', go, { passive: true }); }
   }
   async function point(inner) {
@@ -126,7 +175,7 @@
       const r = P.el.getBoundingClientRect(), g = () => (Math.random() + Math.random() + Math.random() - 1.500), px = (c.b[0] + c.b[2]) / 2 + g() * 26, py = (c.b[1] + c.b[3]) / 2 + g() * 26, a = r.left + px / 1225 * r.width, b = r.top + py / 908 * r.height;
       await move(a, b, 20); await press(); act(`pyautogui.click(${Math.round(a)}, ${Math.round(b)})`, c.n); P.at(px, py, 'The agent'); done(L(state.shot.hit ? 'Got it.' : 'Close. My hands shake a little.', state.shot.hit ? '点中了。' : '差一点，手抖。'));
     };
-    if (inner) return go(); if (busy) return; busy = Site.busy = true; stopped = false; zh = false; const f0 = $('.log .try'); if (f0) log.replaceChildren(); if (home) rest();
+    if (inner) return go(); if (busy) return; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
     try { await go(); } catch (e) { if (e !== Stop) throw e; } finally { busy = Site.busy = false; }
   }
   form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (busy) { stopped = true; return; } if (!q) { input.focus(); Site.toast('Type a task first, or pick one above.'); return; } input.value = ''; if (matchMedia('(hover:none)').matches) input.blur(); run(q); });
@@ -139,9 +188,9 @@
   async function tap(el) { const [a, b, s] = mid(el); await move(a, b, s); await press(); act(`pyautogui.click(${Math.round(a)}, ${Math.round(b)})`, nameOf(el).slice(0, 40)); el.click(); }
   // Hands the mouse to fn. Resolves to false if the visitor took it back.
   async function drive(fn) {
-    if (busy) return false; busy = Site.busy = true; stopped = false; zh = false; const f0 = $('.log .try'); if (f0) log.replaceChildren(); if (home) rest();
+    if (busy) return false; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
     try { await fn({ click, type, think, tap, hover, move, press, act, view, wait: async ms => { await sleep(ms); check(); } }); return true; }
     catch (e) { if (e !== Stop) throw e; return false; } finally { busy = Site.busy = false; stopped = false; }
   }
-  Site.agent = { run, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) { me.classList.add('down'); await sleep(140); me.classList.remove('down'); await sleep(140); me.classList.add('down'); await sleep(140); me.classList.remove('down'); } }, point: () => point(false), rank, get busy() { return busy; } };
+  Site.agent = { run, script, actions: Object.keys(ACTIONS), show: Object.keys(SHOW), line: say, chips: clearChips, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) { me.classList.add('down'); await sleep(140); me.classList.remove('down'); await sleep(140); me.classList.add('down'); await sleep(140); me.classList.remove('down'); } }, point: () => point(false), rank, get busy() { return busy; } };
 })();
