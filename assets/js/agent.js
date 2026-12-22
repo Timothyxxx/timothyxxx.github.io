@@ -31,6 +31,7 @@
   const mid = el => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 160), r.top + Math.min(r.height / 2, 60), Math.min(r.width, r.height)]; };
   async function press() { me.classList.add('down'); await sleep(110); me.classList.remove('down'); check(); }
   async function click(el, fire = true) {
+    const fold = !el.matches('summary') && el.closest('details:not([open])'); if (fold) await click($('summary', fold));   // folded away: open it first
     await view(el); let [a, b, s] = mid(el); const hit = document.elementFromPoint(a, b);
     if (!hit || !(el.contains(hit) || hit.contains(el))) { scrollBy({ top: el.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }); [a, b, s] = mid(el); }   // something is in the way
     await move(a, b, s); el.classList.add('target'); setTimeout(() => el.classList.remove('target'), 1500); await press(); act(`pyautogui.click(${Math.round(a)}, ${Math.round(b)})`, nameOf(el).slice(0, 40)); if (fire) el.click(); await sleep(calm.matches ? 60 : 260); }

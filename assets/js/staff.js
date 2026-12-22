@@ -30,7 +30,7 @@
     const b = e.target.closest('button'); if (!b) return; const k = b.dataset.m;
     menu.classList.add('seen'); clearTimeout(hide); hide = setTimeout(() => menu.classList.remove('seen'), 5000);
     if (k === 'cap') { const on = root.classList.toggle('capped'); b.setAttribute('aria-checked', on); say(on ? 'It suits you. Now there are two of us.' : 'Cap returned. Thank you for not keeping it.'); Site.emit('cap', on); }
-    else if (k === 'robot') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); say(on ? 'Thank you for being honest. Every other site makes you say the opposite.' : 'No hard feelings. Some of my best friends are human. One, actually.'); }
+    else if (k === 'robot') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); Site.emit('robot', on); say(on ? 'Thank you for being honest. Every other site makes you say the opposite.' : 'No hard feelings. Some of my best friends are human. One, actually.'); }
     else { const i = next(k); if (k === 'dont' && i === 2) $('#sun').click(); if (k === 'knock') Site.agent.nod(); }
   });
   // One tab stop, then arrow keys, like any other menu.

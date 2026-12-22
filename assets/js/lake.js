@@ -1,9 +1,11 @@
-/* A swimmer who still remembers all four strokes. */
+/* A swimmer who still remembers all four strokes, and swims them in medley order. */
 (function () {
   const { $, $$, calm } = Site, cv = $('#swim');
   const ST = { butterfly: [92, 5.200], backstroke: [62, 4.200], breaststroke: [56, 3.600], freestyle: [84, 5.600] };
-  let s = 'freestyle', x = -60, ph = 0, rings = [], last = 0;
-  $$('#strokes button').forEach(b => b.addEventListener('click', () => { s = b.dataset.s; $$('#strokes button').forEach(o => o.setAttribute('aria-pressed', o === b)); }));
+  const ORDER = Object.keys(ST), LEG = 6; let left = LEG;   // seconds per stroke
+  let s = 'butterfly', x = -60, ph = 0, rings = [], last = 0;
+  $$('#strokes button').forEach(b => b.addEventListener('click', () => { set(b.dataset.s); left = LEG * 2; }));
+  function set(k) { s = k; $$('#strokes button').forEach(o => o.setAttribute('aria-pressed', o.dataset.s === k)); }
   const SKIN = '#f3c9a5', INK = '#2c001e';
   function limb(c, pts, w) { c.lineCap = c.lineJoin = 'round'; for (const [col, lw] of [[INK, w + 4.500], [SKIN, w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } }
   function arm(c, sh, th, len, bend) { const e = [sh[0] + Math.cos(th) * len * .5, sh[1] + Math.sin(th) * len * .5], t2 = th + bend; limb(c, [sh, e, [e[0] + Math.cos(t2) * len * .5, e[1] + Math.sin(t2) * len * .5]], 7); }
@@ -23,7 +25,9 @@
   }
   function frame(dt, t) {
     const { c, w, h } = Site.fit(cv), [v, om] = ST[s], y = h * .5 + 4 * Math.sin(t * 1.600), k = Math.min(1.500, .95 + w / 2400); c.clearRect(0, 0, w, h);
-    const surge = s === 'breaststroke' ? 1 + .7 * Math.sin(ph + 1.600) : s === 'butterfly' ? 1 + .4 * Math.sin(ph) : 1; x += v * surge * dt; ph = (ph + om * dt) % (Math.PI * 2000); if (x > w + 120) { x = -120; rings = []; }
+    const surge = s === 'breaststroke' ? 1 + .7 * Math.sin(ph + 1.600) : s === 'butterfly' ? 1 + .4 * Math.sin(ph) : 1; x += v * surge * dt; const turn = Math.floor(ph / (Math.PI * 2)); ph = (ph + om * dt) % (Math.PI * 2000); left -= dt;
+    if (left <= 0 && Math.floor(ph / (Math.PI * 2)) !== turn) { set(ORDER[(ORDER.indexOf(s) + 1) % 4]); left = LEG; for (let i = 0; i < 4; i++) rings.push({ x: x + (i * 26 - 30) * k, r: 5 + i * 3, a: .8 }); }   // change with the arms out in front
+    if (x > w + 120) { x = -120; rings = []; }
     c.lineWidth = 2; for (let i = 0; i < 9; i++) { const yy = 24 + i * (h - 30) / 9; c.strokeStyle = `rgba(255,255,255,${.1 + .05 * (i % 3)})`; c.beginPath(); for (let X = (i * 137 % 90) - 60; X < w; X += 260 + i * 17) { const o = 14 * Math.sin(t * .5 + i); c.moveTo(X + o, yy); c.quadraticCurveTo(X + 40 + o, yy - 7, X + 84 + o, yy); } c.stroke(); }
     if (t - last > .42) { last = t; rings.push({ x: x + 40 * k, r: 6, a: .55 }, { x: x - 62 * k, r: 3, a: .4 }); }
     rings = rings.filter(r => r.a > .02); rings.forEach(r => { r.r += 34 * dt; r.a -= .26 * dt; c.strokeStyle = `rgba(255,255,255,${Math.max(0, r.a)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(r.x, y + 6, r.r * 1.700, r.r * .42, 0, 0, 7); c.stroke(); });

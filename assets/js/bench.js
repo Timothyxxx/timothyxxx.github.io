@@ -28,7 +28,7 @@
   // The bar shows only the buttons that make sense right now.
   function show(n, text, btns, cls) { bar.hidden = false; bar.className = cls || ''; $('#tb-n').textContent = n; $('#tb-t').textContent = text; ['where', 'fail', 'next', 'back', 'stop'].forEach(k => { $('#tb-' + k).hidden = !btns.includes(k); }); $('#tb-stop').textContent = cls === 'won' ? 'Close' : 'Stop'; }
   const judge = t => t.impossible ? saidFail : !saidFail && t.ok();
-  const go = el => { el.scrollIntoView({ behavior: Site.calm.matches ? 'instant' : 'smooth', block: 'center' }); el.classList.add('target'); setTimeout(() => el.classList.remove('target'), 2600); };
+  const go = el => { Site.unfold(el); el.scrollIntoView({ behavior: Site.calm.matches ? 'instant' : 'smooth', block: 'center' }); el.classList.add('target'); setTimeout(() => el.classList.remove('target'), 2600); };
   const left = () => tasks.find(t => !passed.you.has(t.id));
   function end() { clearInterval(poll); cur = null; bar.hidden = true; draw(); }
   function win() {
@@ -71,9 +71,9 @@
     if (cur) end(); return passed.agent.has(id);
   }
   async function tour() {
-    if (touring) { touring = false; return; } const theme = root.dataset.theme; touring = true; draw();
+    if (touring) { touring = false; return; } const theme = root.dataset.theme, shut = $$('details.band:not([open])'); touring = true; draw();
     for (const t of tasks) { if (!touring || !await watch(t.id)) break; await Site.sleep(1100); }
-    const full = touring && passed.agent.size === tasks.length; touring = false; Site.setTheme(theme); Site.paperList.reset(); draw();
+    const full = touring && passed.agent.size === tasks.length; touring = false; Site.setTheme(theme); Site.paperList.reset(); if (full) shut.forEach(d => { d.open = false; }); draw();
     if (full) { show('Done', 'The agent got all eight. Then again, it has seen the answers.', ['back', 'stop'], 'won'); go($('#bars')); Site.agent.home(); }
   }
   list.addEventListener('click', e => {

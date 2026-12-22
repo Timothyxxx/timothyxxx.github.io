@@ -1,7 +1,7 @@
 /* The same page through an agent's eyes: numbered marks, or an accessibility tree. */
 (function () {
   const { $, $$, root, nameOf, esc } = Site;
-  const SEL = 'a[href],button,input,select,textarea,#shot,#arm', layer = $('#marks'), tree = $('#tree'), btns = $$('.views button');
+  const SEL = 'a[href],button,summary,input,select,textarea,#shot,#arm', layer = $('#marks'), tree = $('#tree'), btns = $$('.views button');
   const PAL = [['#e95420', '#2c001e'], ['#0e6fae', '#fff'], ['#8a1c6b', '#fff'], ['#2f7d32', '#fff'], ['#ffd24a', '#2c001e']];
   let marks = [], queued = false, typed = '', tt = 0;
   // Marks are drawn on what a screenshot shows, so the staff entrance only gets them once it is visible.
@@ -16,7 +16,7 @@
   addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); new MutationObserver(queue).observe($('main'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed'] });
 
   const ARIA = { menu: 'menu', menuitem: 'menu-item', menuitemcheckbox: 'check-menu-item' };
-  const ROLE = { A: 'link', BUTTON: 'push-button', INPUT: 'entry', H1: 'heading', H2: 'heading', H3: 'heading', H4: 'heading', IMG: 'image', CANVAS: 'drawing-area', LI: 'list-item', P: 'paragraph', TABLE: 'table', TR: 'table-row', NAV: 'navigation', MAIN: 'document-web', SECTION: 'section', FOOTER: 'landmark', HEADER: 'landmark', ARTICLE: 'article', FORM: 'form', DL: 'list', DT: 'term', DD: 'definition', PRE: 'code' };
+  const ROLE = { SUMMARY: 'toggle-button', A: 'link', BUTTON: 'push-button', INPUT: 'entry', H1: 'heading', H2: 'heading', H3: 'heading', H4: 'heading', IMG: 'image', CANVAS: 'drawing-area', LI: 'list-item', P: 'paragraph', TABLE: 'table', TR: 'table-row', NAV: 'navigation', MAIN: 'document-web', SECTION: 'section', FOOTER: 'landmark', HEADER: 'landmark', ARTICLE: 'article', FORM: 'form', DL: 'list', DT: 'term', DD: 'definition', PRE: 'code' };
   function build() {
     const out = [];
     (function walk(el, d) {

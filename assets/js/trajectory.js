@@ -32,7 +32,7 @@
     c.lineJoin = 'round'; c.strokeStyle = '#bfe6fa'; c.lineWidth = 1.500; c.setLineDash([5, 4]); path(c, T, sx, sy); c.stroke(); c.setLineDash([]);
     T.forEach(e => { if (e.a === 'click') { c.fillStyle = '#e95420'; c.strokeStyle = '#fff'; c.lineWidth = 1.500; c.beginPath(); c.arc(e.x * sx, e.y * sy, 4, 0, 7); c.fill(); c.stroke(); } });
     const s = Math.round(now() / 1000);
-    if (T.length) sum.textContent = `${clicks} ${clicks === 1 ? 'click' : 'clicks'}, ${scrolled.toLocaleString('en-US')} px scrolled, ${s < 90 ? s + ' seconds' : Math.round(s / 60) + ' minutes'}.`;
+    if (T.length) sum.textContent = `${clicks} ${clicks === 1 ? 'click' : 'clicks'}, ${scrolled.toLocaleString('en-US')} px scrolled, ${s < 90 ? s + (s === 1 ? ' second' : ' seconds') : Math.round(s / 60) + ' minutes'}.`;
   });
 
   /* Replay: ghost cursor and dashed path over the real page */

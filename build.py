@@ -178,7 +178,7 @@ CLOUD = '<svg viewBox="0 0 300 100" aria-hidden="true"><path d="M20 92c-22-2-24-
 
 def llms():
     out = ["# Tianbao Xie (谢天宝)", "",
-           "> PhD researcher at the University of Hong Kong working on agents that use computers. Lead author of OSWorld, the benchmark OpenAI and Anthropic have both reported computer-use results on.", "",
+           "> PhD researcher at the University of Hong Kong working on agents that use computers. Lead author of OSWorld.", "",
            "Email: tbxie@cs.hku.hk or tianbaoxiexxx@gmail.com. GitHub: Timothyxxx. X: @TianbaoX.", "",
            "This homepage is also a small test environment. In the browser console, `env.tasks` lists eight tasks, "
            "`env.reset(id)` starts one, `env.observe()` returns the accessibility tree, `env.step(\"pyautogui.click(x, y)\")` acts, "
@@ -198,9 +198,13 @@ ld = {"@context": "https://schema.org", "@type": "Person", "name": "Tianbao Xie"
       "alumniOf": {"@type": "Organization", "name": "Harbin Institute of Technology"},
       "sameAs": ["https://github.com/Timothyxxx", "https://x.com/TianbaoX", "https://scholar.google.com/citations?user=8sdGK_0AAAAJ",
                  "https://www.linkedin.com/in/tianbao-xie-40688b191/"]}
+# Optional: put your GoatCounter code in content.json for countries, referrers and trends.
+code = re.sub(r"[^a-z0-9-]", "", C.get("goatcounter", "").lower())
+stats = f'\n<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ""
+stats_note = " GoatCounter also notes the referrer, country and browser." if code else ""
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 for key, val in {"PAPERS": papers(), "CHIPS": chips(), "NEWS": news(), "LAND": land(), "BLADES": blades(), "CABIN": cabin(),
-                 "CLOUD": CLOUD, "DATA": js(data), "LD": js(ld), "COUNT": str(len(C["papers"]))}.items():
+                 "CLOUD": CLOUD, "STATS": stats, "STATS_NOTE": stats_note, "DATA": js(data), "LD": js(ld), "COUNT": str(len(C["papers"]))}.items():
     t = t.replace("{{" + key + "}}", val)
 assert "{{" not in t, re.findall(r"\{\{.*?\}\}", t)
 (ROOT / "index.html").write_text(t, "utf8")

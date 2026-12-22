@@ -50,6 +50,11 @@
     }
   };
 
+  // Folded demos: open the one a link or a task points at.
+  Site.unfold = el => { const d = el && el.closest('details'); if (d) d.open = true; };
+  const byHash = () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el && el.matches('details')) { el.open = true; el.scrollIntoView(); } };
+  addEventListener('hashchange', byHash); byHash();
+
   $('#sun').addEventListener('click', () => Site.setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   $$('.copy').forEach(b => b.addEventListener('click', () => Site.copy(b.dataset.copy, 'Email address copied')));
 
