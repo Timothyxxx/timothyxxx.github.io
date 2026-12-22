@@ -99,7 +99,7 @@
     [/^(hi|hello|hey|yo|你好|嗨)/i, async () => { await press(); done(L('Hello. Give me something to do.', '你好，给我点事做吧。')); }]
   ];
   async function plan(q) {
-    if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) { await hover($('#friend h3')); return done(L('Fuxuan Wei, his good friend. They wrote GL-GIN together, and that is the two of them in the photo.', '他的好朋友 Fuxuan Wei。两人一起写了 GL-GIN，照片里就是他们俩。')); }
+    if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) { await hover($('.photo figcaption a')); return done(L('Fuxuan Wei, his good friend. They wrote GL-GIN together, and that is the two of them in the photo.', '他的好朋友 Fuxuan Wei。两人一起写了 GL-GIN，照片里就是他们俩。')); }
     const n = N(q), who = people.find(p => n.includes(p[1])) || (/\bwith\b|by|和|与|跟/.test(q) && people.find(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }));
     const venue = (n.match(/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b/) || [])[0], year = (n.match(/\b20[12]\d\b/) || [])[0], first = /first.author|lead author|一作|第一作者/.test(n);
     if (who) { await think(L(`Searching the list for ${who[0]}.`, `按 ${who[0]} 搜一下。`)); return filterPapers([who[0], venue, year].filter(Boolean).join(' ')); }

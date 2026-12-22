@@ -138,8 +138,6 @@ h1 span{display:block;font-size:.34em;letter-spacing:.06em;font-weight:700;margi
 .shot img{display:block;width:100%;height:auto}
 .shot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bio p{margin-top:18px;font-size:19px;max-width:36em}
-.friend{scroll-margin-top:90px;border-top:3px solid var(--ink);margin-top:36px;padding-top:4px}
-.friend h3{font-size:26px;font-weight:800;font-stretch:88%}.friend p{margin-top:10px}
 .bio h3{margin-top:34px}
 .news{margin-top:6px}
 .news li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.42}
