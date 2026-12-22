@@ -6,7 +6,7 @@ Tianbao Xie's homepage. An agent lives in the cabin and can operate the page; fi
 
 | To change | Edit |
 | --- | --- |
-| Papers, news, star counts | `content.json` |
+| Papers, star counts | `content.json` |
 | Visitor statistics (countries, referrers) | your GoatCounter code in `content.json` |
 | Bio, background, section text | `src/index.html` |
 | Colours, type, layout | `assets/site.css` |

@@ -93,7 +93,7 @@
     [/scholar|citation|github|twitter|linkedin|引用/i, async q => { const a = $$('.social a').find(e => N(q).includes(N(e.textContent.split(' ').pop()))) || $('.social a'); await hover(a); done(L("Here is the link. I'll leave the pressing to you.", '链接在这里，点不点由你。')); }]
   ];
   const late = [
-    [/\b(new|news|latest|recent|recently|lately|now)\b|最新|最近|近况/i, async q => { if (/paper|论文/.test(q)) return openPaper(papers[0]); await hover($('.news li a')); done($('.news li a').textContent); }],
+    [/\b(new|news|latest|recent|recently|lately|now)\b|最新|最近|近况/i, () => openPaper(papers[0])],
     [/\b(who|about|bio|himself|introduce|intro)\b|是谁|介绍|他是/i, async () => { await hover($('.bio h2')); done(L('He builds the places where agents learn to use computers.', '他搭建让 agent 学会用电脑的环境。')); }],
     [/\b(test|tasks?|benchmark|play|game|try|fun)\b|好玩|玩|测试|任务/i, async () => { await hover($('#tasks')); done(L('Eight tasks. Your turn.', '八个任务，轮到你了。')); }],
     [/^(hi|hello|hey|yo|你好|嗨)/i, async () => { await press(); done(L('Hello. Give me something to do.', '你好，给我点事做吧。')); }]

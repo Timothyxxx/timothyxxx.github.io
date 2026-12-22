@@ -4,13 +4,6 @@
     "xlang-ai/OSWorld": 3300, "xlang-ai/OpenAgents": 4900, "HKUNLP/UnifiedSKG": 565,
     "xlang-ai/Binder": 324, "xlang-ai/text2reward": 216, "xlang-ai/OSWorld-G": 185
   },
-  "news": [
-    ["Aug 2026", "Qwen-CUA, a native computer-use agent from Qwen and XLANG Lab, is out. It is at NeurIPS 2026.", "https://arxiv.org/abs/2608.02352"],
-    ["Jul 2026", "OSReward asks whether we can trust the models that grade computer-use agents.", "https://arxiv.org/abs/2607.28609"],
-    ["Jun 2026", "OSWorld 2.0 is out: 108 tasks, each closer to an afternoon than a minute.", "https://osworld-v2.xlang.ai/"],
-    ["May 2026", "CUA-Gym releases 32,112 verified training tasks for computer-use agents.", "https://arxiv.org/abs/2605.25624"],
-    ["2026", "RLAnything is in the ICML 2026 proceedings, and OSWorld-MCP is at ICLR 2026.", "https://proceedings.mlr.press/v306/wang26jf.html"]
-  ],
   "papers": [
     {"id":"qwen-cua","year":2026,"title":"Qwen-CUA: Native Computer Use for (almost) Everything","authors":"Qwen Team and XLANG Lab, Tianbao Xie among the contributors","venue":"NeurIPS 2026","topics":["computer-use","models"],"tldr":"A computer-use agent that sees only screenshots and acts only through mouse and keyboard events.","links":{"Paper":"https://arxiv.org/abs/2608.02352","Code":"https://github.com/xlang-ai/Qwen-CUA"}},
     {"id":"osreward","year":2026,"title":"OSReward: Instituting Standardized Evaluation for Cross-Platform Computer-Use Reward Models","authors":"Qiushi Sun*, Kanzhi Cheng*, Yian Wang*, Bowen Yang*, Hang Yan*, Liheng Chen*, Fangzhi Xu, Zichen Ding, Nuo Chen, Jialin Cao, Xingdong Gong, Zehao Li, Kaiming Jin, Xinfeng Yuan, Zhoumianze Liu, Jingyang Gong, Zhangyue Yin, Jiahui Gao, Zhiyong Wu, Tianbao Xie, Jianbing Zhang, Ben Kao, Lingpeng Kong","venue":"arXiv","topics":["computer-use","rl"],"tldr":"Measures how reliably vision-language models judge whether an agent finished its task, and finds they are too lenient.","links":{"Paper":"https://arxiv.org/abs/2607.28609","Site":"https://os-copilot.github.io/OSReward-Home/"}},

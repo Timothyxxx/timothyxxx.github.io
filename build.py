@@ -4,7 +4,7 @@
     python3 build.py            # rebuild
     python3 build.py --stars    # refresh GitHub star counts first
 
-No dependencies. Edit content.json to add papers or news.
+No dependencies. Edit content.json to add papers.
 """
 import hashlib, html, json, random, re, sys, urllib.request
 from pathlib import Path
@@ -95,8 +95,15 @@ def chips():
                    for k, v in TOPICS)
 
 
-def news():
-    return "\n".join(f'<li><time>{esc(d)}</time><a href="{esc(u)}">{esc(t)}</a></li>' for d, t, u in C["news"])
+def lead():
+    """The short list beside the bio: only papers where Tianbao is first or co-first author."""
+    out = []
+    for p in C["papers"]:
+        if is_first(p):
+            where = re.match(r"\S+ \d{4}", p["venue"])
+            name = p.get("short") or p["title"].split(":")[0]
+            out.append(f'<li><span>{esc(where[0] if where else p["year"])}</span><p><a href="#p-{p["id"]}">{esc(name)}</a>. {esc(p["tldr"])}</p></li>')
+    return "\n".join(out)
 
 
 # ---------- scene ----------
@@ -203,7 +210,7 @@ code = re.sub(r"[^a-z0-9-]", "", C.get("goatcounter", "").lower())
 stats = f'\n<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ""
 stats_note = " GoatCounter also notes the referrer, country and browser." if code else ""
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-for key, val in {"PAPERS": papers(), "CHIPS": chips(), "NEWS": news(), "LAND": land(), "BLADES": blades(), "CABIN": cabin(),
+for key, val in {"PAPERS": papers(), "CHIPS": chips(), "LEAD": lead(), "LAND": land(), "BLADES": blades(), "CABIN": cabin(),
                  "CLOUD": CLOUD, "STATS": stats, "STATS_NOTE": stats_note, "DATA": js(data), "LD": js(ld), "COUNT": str(len(C["papers"]))}.items():
     t = t.replace("{{" + key + "}}", val)
 # Fingerprint styles and scripts, so a new page never runs with an old cached file.

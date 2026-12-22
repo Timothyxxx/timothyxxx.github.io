@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/ubuntu-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=13d418f1">
+<link rel="stylesheet" href="assets/site.css?v=57636666">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tianbao Xie","alternateName":"谢天宝","url":"https://timothyxxx.github.io/","affiliation":{"@type":"Organization","name":"The University of Hong Kong"},"alumniOf":{"@type":"Organization","name":"Harbin Institute of Technology"},"sameAs":["https://github.com/Timothyxxx","https://x.com/TianbaoX","https://scholar.google.com/citations?user=8sdGK_0AAAAJ","https://www.linkedin.com/in/tianbao-xie-40688b191/"]}</script>
 <script>(function(){var r=document.documentElement;if(!r.dataset.theme)r.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
@@ -39,7 +39,7 @@
     <div class="intro">
       <h1>Tianbao Xie <span lang="zh-Hans">谢天宝</span></h1>
       <p class="lead">I study how language models can learn to use computers.</p>
-      <p class="claim">That means building <a href="#p-cua-gym">environments</a> for them to practise in, <a href="#p-osworld">benchmarks</a> that check their work, and sometimes <a href="#p-opencua">the agents</a> themselves. Earlier, I worked on connecting language models to databases, code and robots.</p>
+      <p class="claim">That means building environments and benchmarks such as <a href="#p-osworld">OSWorld</a>, and open agents such as <a href="#p-opencua">OpenCUA</a>. Earlier, I worked on connecting language models to <a href="#p-unifiedskg">databases</a>, <a href="#p-binder">code</a> and <a href="#p-text2reward">robots</a>.</p>
       <p class="where">PhD researcher, the University of Hong Kong</p>
       <p class="social"><a href="https://scholar.google.com/citations?user=8sdGK_0AAAAJ">Google Scholar</a><a href="https://github.com/Timothyxxx">GitHub</a><a href="https://x.com/TianbaoX">X</a><a href="https://www.linkedin.com/in/tianbao-xie-40688b191/">LinkedIn</a></p>
     </div>
@@ -110,17 +110,20 @@
 <section id="about" class="wrap about">
   <div class="bio">
     <h2>From saying things to doing them</h2>
-    <p>I am a PhD researcher at <a href="https://www.hku.hk/">the University of Hong Kong</a>, advised by <a href="https://taoyds.github.io/">Tao Yu</a>, <a href="https://ikekonglp.github.io/">Lingpeng Kong</a> and <a href="https://scholar.google.com.hk/citations?user=TwSParMAAAAJ&amp;hl=en">Ben Kao</a>, with a lot of good advice from <a href="https://www.victorzhong.com/">Victor Zhong</a>.</p>
+    <p>I am a PhD researcher at <a href="https://www.hku.hk/">the University of Hong Kong</a>. I am fortunate to be advised by <a href="https://taoyds.github.io/">Tao Yu</a>, <a href="https://ikekonglp.github.io/">Lingpeng Kong</a> and <a href="https://scholar.google.com.hk/citations?user=TwSParMAAAAJ&amp;hl=en">Ben Kao</a>, and to work with <a href="https://www.victorzhong.com/">Victor Zhong</a>.</p>
+    <p>I have also been fortunate to work with <a href="https://scholar.google.com/citations?user=vaSdahkAAAAJ">Caiming Xiong</a> at Salesforce Research and <a href="https://huybery.github.io">Binyuan Hui</a> on the Qwen team.</p>
     <p>I would like language models to take some work off people's hands. For that they have to act, not only answer, and we have to be able to tell whether they did it right.</p>
   </div>
   <div class="recent">
-    <h3>Recently</h3>
-    <ul class="news">
-<li><time>Aug 2026</time><a href="https://arxiv.org/abs/2608.02352">Qwen-CUA, a native computer-use agent from Qwen and XLANG Lab, is out. It is at NeurIPS 2026.</a></li>
-<li><time>Jul 2026</time><a href="https://arxiv.org/abs/2607.28609">OSReward asks whether we can trust the models that grade computer-use agents.</a></li>
-<li><time>Jun 2026</time><a href="https://osworld-v2.xlang.ai/">OSWorld 2.0 is out: 108 tasks, each closer to an afternoon than a minute.</a></li>
-<li><time>May 2026</time><a href="https://arxiv.org/abs/2605.25624">CUA-Gym releases 32,112 verified training tasks for computer-use agents.</a></li>
-<li><time>2026</time><a href="https://proceedings.mlr.press/v306/wang26jf.html">RLAnything is in the ICML 2026 proceedings, and OSWorld-MCP is at ICLR 2026.</a></li>
+    <h3>First and co-first author papers</h3>
+    <ul class="lead-papers">
+<li><span>NeurIPS 2025</span><p><a href="#p-opencua">OpenCUA</a>. An open recipe for computer-use agents: the annotation tool, the data, the code and the models.</p></li>
+<li><span>NeurIPS 2025</span><p><a href="#p-osworld-g">OSWorld-G and Jedi</a>. Takes interfaces apart and rebuilds them into 4 million examples that teach a model where to click.</p></li>
+<li><span>NeurIPS 2024</span><p><a href="#p-osworld">OSWorld</a>. 369 tasks on a real desktop, each checked by a script that looks at what the agent actually did.</p></li>
+<li><span>COLM 2024</span><p><a href="#p-openagents">OpenAgents</a>. Data, plugin and web agents in an open product that ordinary people could use.</p></li>
+<li><span>ICLR 2024</span><p><a href="#p-text2reward">Text2Reward</a>. Describe what the robot should do, and a language model writes the reward function that teaches it.</p></li>
+<li><span>ICLR 2023</span><p><a href="#p-binder">Binder</a>. Programs in SQL or Python that call a language model wherever the language itself runs out.</p></li>
+<li><span>EMNLP 2022</span><p><a href="#p-unifiedskg">UnifiedSKG</a>. One text-to-text model for tasks over databases, tables and knowledge graphs that each used to need their own.</p></li>
     </ul>
   </div>
 </section>
@@ -493,7 +496,7 @@
 <script src="assets/js/play.js?v=7343ce49"></script>
 <script src="assets/js/views.js?v=5f0c6109"></script>
 <script src="assets/js/trajectory.js?v=75e745a8"></script>
-<script src="assets/js/agent.js?v=69d4fe7c"></script>
+<script src="assets/js/agent.js?v=72c7fd39"></script>
 <script src="assets/js/bench.js?v=d95b219d"></script>
 <script src="assets/js/staff.js?v=6ec64416"></script>
 <script src="assets/js/lake.js?v=74bdac3b"></script>
