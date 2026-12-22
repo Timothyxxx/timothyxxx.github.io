@@ -14,13 +14,14 @@
   addEventListener('click', e => {
     if (!e.isTrusted || playing || e.target.closest('#strip,#replay,#t-copy')) return; clicks++;
     const el = e.target.closest('a,button,input,label,#shot,canvas,summary') || e.target, n = nameOf(el).slice(0, 44), x = Math.round(e.clientX), y = Math.round(e.clientY);
+    if (!e.detail && !x && !y) return step('pyautogui.press("enter")', n);   // a button pressed from the keyboard
     push({ a: 'click', x, y, on: n }); step(`pyautogui.click(${x}, ${y})`, n);
   }, true);
   addEventListener('scroll', () => { if (playing || Site.busy) return; clearTimeout(scrollT); scrollT = setTimeout(() => { const d = Math.round(scrollFrom - scrollY); scrollFrom = scrollY; if (Math.abs(d) < 30) return; scrolled += Math.abs(d); push({ a: 'scroll', d }); step(`pyautogui.scroll(${d})`); }, 160); }, { passive: true });
   addEventListener('input', e => {
     if (!e.isTrusted || playing) return; const el = e.target;
     if (el.type === 'range') { act.textContent = `pyautogui.dragTo(...)  # ${nameOf(el)} = ${el.value}`; return; }
-    clearTimeout(typing); typing = setTimeout(() => { push({ a: 'write', n: el.value.length }); step(`pyautogui.write("${'•'.repeat(Math.min(el.value.length, 18))}")`, 'the text itself is not recorded'); }, 500);
+    clearTimeout(typing); typing = setTimeout(() => { if (!el.value) return; push({ a: 'write', n: el.value.length }); step(`pyautogui.write("${'•'.repeat(Math.min(el.value.length, 18))}")`, 'the text itself is not recorded'); }, 500);
   }, true);
 
   /* Replay: ghost cursor and dashed path over the real page */
