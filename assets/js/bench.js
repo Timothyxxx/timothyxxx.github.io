@@ -4,7 +4,7 @@
   const zhong = Site.papers.filter(p => /Victor Zhong/.test(p.authors)).map(p => p.id).sort().join();
   const tasks = [
     { id: 'night', at: '#sun', say: 'Make it night on this page.', setup() { Site.setTheme('light'); }, ok: () => root.dataset.theme === 'dark' },
-    { id: 'email', at: '.mail', say: 'Copy Tianbao’s HKU email address.', setup() { S.copied = null; }, ok: () => S.copied === 'tbxie@cs.hku.hk' },
+    { id: 'email', at: '.mail', say: 'Copy Tianbao’s email address.', setup() { S.copied = null; }, ok: () => S.copied === 'tianbaoxiexxx@gmail.com' },
     { id: 'query', at: '#binder .do', say: 'Make the gear query return exactly one row.', setup() { Site.binder.reset(); }, ok: () => S.binderRows === 1 },
     { id: 'ring', at: '#reward .do', say: 'Get the robot arm to put the cube in the ring.', setup() { Site.arm.reset(); S.armInRing = false; }, ok: () => S.armInRing },
     { id: 'cap', at: '#shot', say: 'Click the red cap in the photo, within 12 px of its centre.', setup() { S.shot = null; Site.pointing.set(0); }, ok: () => !!S.shot && S.shot.t === 'Click the red cap' && S.shot.err <= 12 },
@@ -62,7 +62,7 @@
     },
     coauthor: async h => { await h.think('The search box takes names.'); await h.type($('#q'), 'Victor Zhong'); },
     entry: async h => { await h.type($('#q'), 'ICLR 2023'); await h.click($('#p-binder h4 button')); },
-    fax: async h => { await h.think('Looking for a fax number.'); await h.hover($('.mail li')); await h.think('Email, email, no fax. It is 2026.'); await h.tap($('#tb-fail')); }
+    fax: async h => { await h.think('Looking for a fax number.'); await h.hover($('.mail li')); await h.think('An email address, but no fax. It is 2026.'); await h.tap($('#tb-fail')); }
   };
   async function watch(id) {
     start(id, 'agent'); await Site.sleep(500);

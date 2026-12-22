@@ -79,7 +79,7 @@
       const dark = Site.root.dataset.theme === 'dark', wantDay = /\bday|turn on|light mode|sunrise|白天|天亮|开灯/i.test(q), wantNight = !wantDay && /night|dark|moon|turn off|夜|黑|关灯/i.test(q);
       if (dark && wantNight) return done(L('It is already night.', '已经是晚上了。')); if (!dark && wantDay) return done(L('It is already day.', '现在就是白天。'));
       await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。')); }],
-    [/\b(e-?mail|contact|reach him|get in touch|message him|write to)\b|邮箱|邮件|联系/i, async () => { await think(L('His address is by the lake.', '邮箱在湖边。')); await click($('.mail .copy')); done(L('tbxie@cs.hku.hk. I pressed Copy for you.', 'tbxie@cs.hku.hk，已经帮你按了复制。')); }],
+    [/\b(e-?mail|contact|reach him|get in touch|message him|write to)\b|邮箱|邮件|联系/i, async () => { await think(L('His address is by the lake.', '邮箱在湖边。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); }],
     [/swim|stroke|lake|butterfly|游泳|蝶泳|仰泳|蛙泳|自由泳/i, async q => { const s = /back|仰/i.test(q) ? 'backstroke' : /breast|蛙/i.test(q) ? 'breaststroke' : /free|自由/i.test(q) ? 'freestyle' : 'butterfly'; await click($(`#strokes [data-s=${s}]`)); done(L('He used to do all four. The red cap is mine.', '他以前四种泳姿都会。那顶红帽子是我的。')); }],
     [/red cap|photo|picture|glasses|glove|照片|帽子|合影/i, () => point(true)],
     [/\b(ring|cube|robot arm)\b|机械臂|方块/i, async () => { await think(L('I need a reward for this.', '先写个奖励函数。')); await click($('#r-tasks [data-r=ring]')); done(L('The reward is set. Now the arm works it out.', '奖励写好了，剩下交给机械臂。')); }],

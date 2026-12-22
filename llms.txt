@@ -1,8 +1,8 @@
 # Tianbao Xie (谢天宝)
 
-> PhD researcher at the University of Hong Kong working on agents that use computers. Lead author of OSWorld.
+> Researcher working on agents that use computers. PhD from the University of Hong Kong, 2026. Lead author of OSWorld.
 
-Email: tbxie@cs.hku.hk or tianbaoxiexxx@gmail.com. GitHub: Timothyxxx. X: @TianbaoX.
+Email: tianbaoxiexxx@gmail.com. GitHub: Timothyxxx. X: @TianbaoX.
 
 This homepage is also a small test environment. In the browser console, `env.tasks` lists eight tasks, `env.reset(id)` starts one, `env.observe()` returns the accessibility tree, `env.step("pyautogui.click(x, y)")` acts, and `env.evaluate()` returns 0 or 1. Agents that work from screenshots can use the page directly from #osworld.
 

@@ -185,8 +185,8 @@ CLOUD = '<svg viewBox="0 0 300 100" aria-hidden="true"><path d="M20 92c-22-2-24-
 
 def llms():
     out = ["# Tianbao Xie (谢天宝)", "",
-           "> PhD researcher at the University of Hong Kong working on agents that use computers. Lead author of OSWorld.", "",
-           "Email: tbxie@cs.hku.hk or tianbaoxiexxx@gmail.com. GitHub: Timothyxxx. X: @TianbaoX.", "",
+           "> Researcher working on agents that use computers. PhD from the University of Hong Kong, 2026. Lead author of OSWorld.", "",
+           "Email: tianbaoxiexxx@gmail.com. GitHub: Timothyxxx. X: @TianbaoX.", "",
            "This homepage is also a small test environment. In the browser console, `env.tasks` lists eight tasks, "
            "`env.reset(id)` starts one, `env.observe()` returns the accessibility tree, `env.step(\"pyautogui.click(x, y)\")` acts, "
            "and `env.evaluate()` returns 0 or 1. Agents that work from screenshots can use the page directly from #osworld.", "",
@@ -201,8 +201,8 @@ t = (ROOT / "src/index.html").read_text("utf8")
 data = [{k: p.get(k) for k in ("id", "year", "title", "short", "authors", "venue", "topics", "tldr", "links")} | {"first": is_first(p)}
         for p in C["papers"]]
 ld = {"@context": "https://schema.org", "@type": "Person", "name": "Tianbao Xie", "alternateName": "谢天宝",
-      "url": "https://timothyxxx.github.io/", "affiliation": {"@type": "Organization", "name": "The University of Hong Kong"},
-      "alumniOf": {"@type": "Organization", "name": "Harbin Institute of Technology"},
+      "url": "https://timothyxxx.github.io/",
+      "alumniOf": [{"@type": "Organization", "name": n} for n in ("The University of Hong Kong", "Harbin Institute of Technology")],
       "sameAs": ["https://github.com/Timothyxxx", "https://x.com/TianbaoX", "https://scholar.google.com/citations?user=8sdGK_0AAAAJ",
                  "https://www.linkedin.com/in/tianbao-xie-40688b191/"]}
 # Optional: put your GoatCounter code in content.json for countries, referrers and trends.
