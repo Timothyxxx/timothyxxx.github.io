@@ -14,7 +14,7 @@
   ];
   const list = $('#tasks'), bar = $('#taskbar'), all = $('#watch-all'), passed = { you: new Set(), agent: new Set() };
   let cur = null, who = 'you', poll = 0, saidFail = false, touring = false;
-  const FACE = '<svg class="facemark" viewBox="0 0 20 20" role="img" aria-label="The agent has passed this one"><circle cx="10" cy="10" r="10" fill="#e95420"/><path d="M7 7.500v5M13 7.500v5" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>';
+  const FACE = '<svg class="facemark" viewBox="0 0 86 91" role="img" aria-label="The agent has passed this one"><path d="M0 0 86 41 48 47.500 78 74 57 91 33 62 8 91Z" fill="#8f5bd6"/></svg>';
   function draw() {
     list.innerHTML = tasks.map(t => {
       const on = cur === t, you = passed.you.has(t.id);

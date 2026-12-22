@@ -8,13 +8,13 @@
   let x = 0, y = 0, away = false, home = true, busy = false, stopped = false, zh = false, scrolls = 0;
   const Stop = Symbol('stop'), check = () => { if (stopped) throw Stop; };
   const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = pal.style.opacity = home && away ? 0 : 1; pal.style.transform = me.style.transform; };
-  // The face looks where it is going, and its ring turns while it works.
-  const look = (dx, dy) => { const d = Math.hypot(dx, dy) || 1; pal.style.setProperty('--ex', (dx / d * 2.600).toFixed(1) + 'px'); pal.style.setProperty('--ey', (dy / d * 2.600).toFixed(1) + 'px'); };
+  // The little person looks where it is going. While it works it walks, and its ring turns.
+  const look = (dx, dy) => { const d = Math.hypot(dx, dy) || 1; pal.style.setProperty('--ex', (dx / d * 1.500).toFixed(1) + 'px'); pal.style.setProperty('--ey', (dy / d * 1.200).toFixed(1) + 'px'); };
   const work = on => { busy = Site.busy = on; pal.classList.toggle('busy', on); if (!on) look(0, 0); };
   // At home it waits beside the prompt, or under it on a phone, and it is out of sight when the prompt is.
   function rest() {
-    const r = win.getBoundingClientRect(), side = innerWidth - r.right > 72; away = r.bottom < 110 || r.top > innerHeight - 110;
-    x = side ? r.right + 12 : r.right - 62; y = Math.min(side ? r.bottom - 60 : r.bottom + 2, innerHeight - 66); put();
+    const r = win.getBoundingClientRect(), side = innerWidth - r.right > 86; away = r.bottom < 110 || r.top > innerHeight - 110;
+    x = side ? r.right + 14 : r.right - 66; y = Math.min(side ? r.bottom - 74 : r.bottom + 4, innerHeight - 78); put();
   }
   const L = (en, cn) => zh ? cn : en;
 

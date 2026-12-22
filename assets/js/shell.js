@@ -26,7 +26,7 @@
     sudo: a => /sandwich/.test(a) ? out('Okay.') : out('You are not in the sudoers file. Nobody is. It is a homepage.'),
     rm: a => { if (/-\w*r/.test(a)) { out('Removing everything. Mind your head.'); setTimeout(Site.gravity.start, 700); } else out('rm: it is a homepage. Be brave, use -rf.'); },
     gravity: () => Site.gravity.start(), man: () => $('#doc .lead').scrollIntoView({ block: 'center' }), echo: a => out(a.replace(/^(["'])(.*)\1$/, '$2'), 'pre'),
-    exit: () => out('There is no exit. There is a tab bar.'), uname: () => out('README 2.0, Ubuntu Sans', 'pre'), ping: a => out(/hku|hong/i.test(a) ? `Reply from Hong Kong, where it is ${$('time').textContent}.` : 'Reply from a small orange face. Time: soon.'),
+    exit: () => out('There is no exit. There is a tab bar.'), uname: () => out('README 2.0, Ubuntu Sans', 'pre'), ping: a => out(/hku|hong/i.test(a) ? `Reply from Hong Kong, where it is ${$('time').textContent}.` : 'Reply from a purple arrow with company. Time: soon.'),
     cd: () => out('You are already home.'), curl: () => out('llms.txt is at /llms.txt, if you are the kind of reader who prefers it.')
   };
   const ALIAS = { vi: 'vim', nano: 'vim', emacs: 'vim', code: 'vim', edit: 'vim', less: 'cat', more: 'cat', open: 'cat', cls: 'clear', pytest: 'make', logout: 'exit', quit: 'exit', ':q': 'exit', ':q!': 'exit', ':wq': 'exit', dir: 'ls', ll: 'ls' };
