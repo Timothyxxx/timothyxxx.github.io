@@ -9,7 +9,7 @@
   const Stop = Symbol('stop'), check = () => { if (stopped) throw Stop; };
   const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = home && away ? 0 : 1; };
   // At home it waits by the prompt, and it is out of sight when the prompt is.
-  function rest() { const r = win.getBoundingClientRect(); x = r.right - 34; y = r.bottom - 6; away = r.bottom < 60 || y > innerHeight - 8; put(); }
+  function rest() { const r = win.getBoundingClientRect(); x = r.right - 40; y = r.bottom + 1; away = r.bottom < 60 || y > innerHeight - 8; put(); }
   const L = (en, cn) => zh ? cn : en;
 
   function say(text, cls) { const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
@@ -181,6 +181,7 @@
     if (inner) return go(); if (busy) return; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
     try { await go(); } catch (e) { if (e !== Stop) throw e; } finally { busy = Site.busy = false; }
   }
+  new ResizeObserver(() => { if (home && !busy) rest(); }).observe(win);   // the prompt grows as it talks
   form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (busy) { stopped = true; return; } if (!q) { input.focus(); Site.toast('Type a task first, or pick one above.'); return; } input.value = ''; if (Site.shell && Site.shell(q)) return; if (matchMedia('(hover:none)').matches) input.blur(); run(q); });
   log.addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (b) run(b.dataset.task); });
   // Any real input from the visitor takes the mouse back.
