@@ -19,7 +19,7 @@
   const L = (en, cn) => zh ? cn : en;
 
   function say(text, cls) { log.classList.add('talk'); const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
-  function clearChips() { $$('.try', log).forEach(e => e.remove()); }
+  function clearChips() { $$('.try', log).forEach(e => e.remove()); }   // what was offered goes, what was said stays
   function act(code, note) { say(code, 'act'); Site.logAction(code, note, 'agent'); }
   async function think(t) { check(); say(t); Site.logAction('...', t, 'agent'); await sleep(calm.matches ? 120 : 420); check(); }
 
@@ -62,6 +62,36 @@
     const all = [...toks.map(t => [t, 1]), ...extra.map(t => [t, 1.500])], docs = papers.map(p => p.id + ' ' + Site.paperList.hay[p.id]);
     return papers.map((p, i) => { let s = 0; all.forEach(([t, w]) => { const df = docs.filter(d => d.includes(t)).length; if (df && docs[i].includes(t)) s += w * Math.log(1 + papers.length / df) * (p.id === t ? 2.500 : N(p.title + ' ' + (p.short || '')).includes(t) ? 1.600 : 1); }); return [s, p]; }).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]);
   }
+  /* ---- reading what people type: a typo is not a new word ---- */
+  let vocab;
+  const words = () => vocab || (vocab = new Set((papers.map(p => [p.title, p.tldr, p.authors, p.topics.join(' ')].join(' ')).join(' ') + ' ' + (Site.brain ? Site.brain.words : '') + ' evaluation benchmark research collaborate resume contact information scholar professor publications').toLowerCase().match(/[a-z]{4,}/g)));
+  function apart(a, b, max) {   // edits between two words, swapped letters count once
+    if (Math.abs(a.length - b.length) > max) return 9; let p2, p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1); } p2 = p; p = c; }
+    return p[b.length];
+  }
+  const fix = q => q.replace(/[A-Za-z]{5,}/g, t => {
+    const w = t.toLowerCase(); if (words().has(w) || Site.known.has(w)) return t; const max = w.length >= 8 ? 2 : 1; let best = null, d0 = max + 1;
+    for (const v of words()) if (v[0] === w[0]) { const d = apart(w, v, max); if (d < d0) { d0 = d; best = v; } } return best || t;
+  });
+  // What is left of a request once the asking is taken away.
+  const ASK = new Set('something anything about there have has had look looking search want need see pls please related regarding topic topics thing things stuff list give got us we i im my your our good most best famous research study studies project projects he hes his did done kind type using use used'.split(' '));
+  const topicOf = q => (/[\u4e00-\u9fff]/.test(q) ? q.replace(/有没有|有关于|关于|有关|论文|文章|找一下|找|那篇|这篇|哪些|哪篇|什么|是啥|给我|看看|研究|天宝|他|的|吗|呢|写|做|有|篇|想|我|要|看/g, ' ') : N(q).split(/[^a-z0-9\-.+]+/).filter(t => t && !STOP.has(t) && !ASK.has(t)).join(' ')).trim();
+
+  /* ---- offering a choice, and understanding the answer ---- */
+  let pending = null;
+  function offer(items) {
+    pending = items; const z = zh, p = document.createElement('p'); p.className = 'try opts';
+    items.forEach(([label, fn], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i + 1}. ${label}`; b.addEventListener('click', () => { pending = null; drive(() => { zh = z; say(label, 'you'); return fn(); }); }); p.append(b); });
+    log.append(p); log.scrollTop = log.scrollHeight;
+  }
+  const ORD = [['1', '1st', 'one', 'first', '一', '第一'], ['2', '2nd', 'two', 'second', '二', '第二'], ['3', '3rd', 'three', 'third', '三', '第三'], ['4', '4th', 'four', 'fourth', '四', '第四']];
+  function choose(q) {
+    if (!pending) return null; const t = q.toLowerCase().replace(/[.!?。！？,，#)]/g, ' ').replace(/个|项|条|选|吧|我要|那/g, ' ').split(/\s+/).filter(x => x && !/^(the|option|choice|number|no\.?|please|pls|pick|go|with|i|want|that|choose|take)$/.test(x)); if (!t.length || t.length > 3) return null;
+    if (/^(no|nope|neither|none|不|不是|都不是|不要)$/.test(t[0]) || (q.trim().toLowerCase() === 'no')) return 'no'; if (/^(yes|yeah|yep|sure|ok|okay|好|好的|行|可以|对|是)$/.test(t[0])) return pending[0]; if (/^(last|最后)$/.test(t[0])) return pending[pending.length - 1];
+    const at = x => ORD.findIndex(o => o.includes(x)), i = Math.max(...t.filter(x => x !== 'one').map(at)), k = i >= 0 ? i : t.every(x => x === 'one') ? 0 : -1; if (k >= 0) return pending[k] || null;
+    const w = t.join(' '); return w.length > 3 ? pending.find(([l]) => l.toLowerCase().includes(w)) || null : null;
+  }
   const box = $('#q');
   async function filterPapers(text, first) {
     if (!text && !first && $('#chips [aria-pressed=true]').dataset.topic !== 'all') await click($('#chips [data-topic=all]'));
@@ -96,12 +126,23 @@
       const n = N(query), who = people.find(p => n.includes(p[1])) || people.find(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); });
       const venue = (n.match(/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b/) || [])[0], year = (n.match(/\b20[12]\d\b/) || [])[0], first = /first.author|lead author|一作|第一作者/.test(n);
       if (who) { await think(L(`Searching the list for ${who[0]}.`, `按 ${who[0]} 搜一下。`)); return filterPapers([who[0], venue, year].filter(Boolean).join(' ')); }
-      if (/\b(new|latest|recent)\b|最新|最近/.test(n)) return openPaper(papers[0]);
-      const r = rank(query.replace(/\b20[12]\d\b|neurips|iclr|icml|emnlp|colm|ijcai|acl/gi, ' '));
-      const topic = n.replace(/\b(20[12]\d|papers?|publications?|published|publish|write|wrote|from|in|of|did|he|his|him|the|show|find|me|all|what|which|any|works?|tianbao|year)\b|论文|年|的|找|看|他|发表|了|哪些|什么|一下/g, '').trim();
+      if (/\b(new|newest|latest|recent)\b|最新|最近/.test(n)) return openPaper(papers[0]);
+      const plain = query.replace(/\b20[12]\d\b|neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b/gi, ' '), topic = topicOf(plain), r = rank(plain);
       if (venue || first || (year && (!r.length || !topic))) { await think(L('I can filter for that.', '筛选一下就有。')); return filterPapers([venue && venue.toUpperCase().replace('NEURIPS', 'NeurIPS'), year].filter(Boolean).join(' '), first); }
-      if (r.length) return openPaper(r[0][1]);
-      return !query.trim() || /paper|论文|publication|work/.test(n) ? filterPapers('') : filterPapers(query);
+      if (r.length) { await openPaper(r[0][1]); const near = r.slice(1, 3).filter(x => x[0] > r[0][0] * .62); if (near.length) offer(near.map(([, p]) => [L('Also ', '还有 ') + nice(p), () => openPaper(p)])); return; }
+      if (!topic) return filterPapers('');
+      const m = Site.brain && Site.brain.on ? await Site.brain.papers(topic) : null; check();
+      if (m && m[0][1] > .5) { say(L(`No paper uses those words. By meaning, ${nice(m[0][0])} is closest.`, `没有论文直接用这个词。按意思看，最接近的是 ${nice(m[0][0])}。`), 'soft'); return openPaper(m[0][0]); }
+      done(L(`No paper here mentions “${topic}”.${m ? ' These are the closest.' : ''}`, `没有论文提到“${topic}”。${m ? '这几篇最接近。' : ''}`));
+      offer([...(m || []).slice(0, 3).map(([p]) => [nice(p), () => openPaper(p)]), [L('Show all his papers', '看全部论文'), () => filterPapers('')]]);
+    },
+    async cv() {
+      await hover($('#changelog')); done(L('There is no CV to download here. The Changelog is the short version, and he can send you the full one.', '这里没有可下载的简历。更新日志就是简版，完整的可以找他要。'));
+      offer([[L('Copy his email address', '复制他的邮箱'), () => ACTIONS.copy_email()], [L('Show all his papers', '看全部论文'), () => filterPapers('')]]);
+    },
+    async help() {
+      await press(); done(L('I can find a paper by topic, person, venue or year, copy his email, show where he studied and worked, and operate anything on this page. For example:', '我能按主题、合作者、会议或年份找论文，复制他的邮箱，指给你看他在哪读书和工作，也能操作这个页面上的任何东西。比如：'));
+      offer([[L('Find his paper on robots', '找他做机器人的论文'), () => ACTIONS.find_papers({ query: L('robots', '机器人') })], [L('Copy his email address', '复制他的邮箱'), () => ACTIONS.copy_email()], [L('Turn off the sun', '把太阳关掉'), () => ACTIONS.set_sky({ mode: 'night' })], [L('Show me the eight tests', '看看那八道题'), () => SHOW.tasks()]]);
     },
     async set_sky({ mode }) {
       const dark = Site.root.dataset.theme === 'dark';
@@ -117,19 +158,26 @@
     show: ({ what }, q) => (SHOW[what] || SHOW.about)(q),
     async praise() { $('#staff').classList.add('seen'); await click($(`#staff [data-m=${zh ? 'kua' : 'praise'}]`)); },
     async say({ text }) { await press(); done(text || L('Hello. Give me something to do.', '你好，给我点事做吧。')); },
-    async give_up({ script }) {
+    async give_up({ script, why }) {
       await think(L('Looking for that on the page.', '在页面上找一下。'));
-      fail(script ? L("FAIL. I'm a small script. Try a paper, a co-author, a year, or how to contact him. Or type install brain, and I get a language model.", 'FAIL。我只是一小段脚本。可以问我论文、合作者、年份或联系方式，也可以输入 install brain，给我换个语言模型。')
-        : L("FAIL. That isn't on this page, and I only know this page.", 'FAIL。这个页面上没有，而我只认识这个页面。'));
+      done(why === 'private' ? L("That is his to tell, and it isn't on this page.", '这得他自己说，页面上没有。') : why === 'contact' ? L('That one is not on this page. Email is the way to reach him.', '页面上没有这个。找他请用邮箱。')
+        : script ? L("I didn't get that. I only have a small script to think with. These I can do:", '没听懂，我只有一小段脚本。这些我会：') : L("That isn't on this page, and I only know this page. These I can do:", '这个页面上没有，而我只认识这个页面。这些我会：'));
+      offer([[L('Copy his email address', '复制他的邮箱'), () => ACTIONS.copy_email()], [L('Show all his papers', '看全部论文'), () => filterPapers('')], [L('What else can you do?', '你还会什么？'), () => ACTIONS.help()]]);
     }
   };
 
   /* ---- the first brain: keyword rules. Same input, same output, no surprises ---- */
   const RULES = [
     [/praise|compliment|something nice|夸/i, 'praise'],
-    [/\b(fax|cv|résumé|resume|phone number|instagram|wechat|facebook|buy|order|book|call him|send|salary|married|girlfriend)\b|简历|传真|微信|电话号码|买|工资|女朋友/i, 'give_up'],
-    [/\b(sun|sunrise|night|dark|moon|day|daytime|daylight|light mode|turn (on|off) the light)\b|太阳|夜|黑|天亮|白天|关灯|开灯/i, 'set_sky', q => ({ mode: /\bday|turn on|light mode|sunrise|白天|天亮|开灯/i.test(q) ? 'day' : /night|dark|moon|turn off|夜|黑|关灯/i.test(q) ? 'night' : undefined })],
-    [/\b(e-?mail|contact|reach him|get in touch|message him|write to)\b|邮箱|邮件|联系/i, 'copy_email'],
+    [/\b(cv|c\.v\.|curriculum vitae|r[eé]sum[eé])\b|简历|履历/i, 'cv'],
+    [/\b(fax|phone|whatsapp|instagram|wechat|facebook|call him)\b|传真|微信|电话|手机号/i, 'give_up', () => ({ why: 'contact' })],
+    [/\b(salary|earns?|married|wife|girlfriend|boyfriend|single|kids?|children|how old|age|birthday|religion|home address)\b|工资|收入|女朋友|男朋友|结婚|多大|几岁|年龄|生日/i, 'give_up', () => ({ why: 'private' })],
+    [/\b(buy|order|book a|weather|stocks?|bitcoin|pizza|flight)\b|外卖|股票|天气|机票/i, 'give_up'],
+    [/what (can|could) (you|i)|what (are|do) you (able|do)|\bhelp\b|how (do|can) i (use|do|start|play)|how does (this|it|the page)|(i'?m|am) (lost|stuck)|你(都)?(会|能)(干|做)|能做(什么|些)|怎么用|帮助|有什么功能/i, 'help'],
+    [/\b(best|famous|cited|important|top)\b.*\b(papers?|works?|publications?)\b|\b(all|list)\b.*\bpapers?\b|^publications?$|代表作/i, 'find_papers', q => ({ query: q })],
+    [/\b(something|anything|stuff|papers?|articles?|publications?) (about|on|for|related to)\b(?!.*\b(him|tianbao|you)\b)|有(没有)?关于/i, 'find_papers', q => ({ query: q })],
+    [/\b(sun|sunrise|night|dark|darker|bright|brighter|moon|daytime|daylight|make it day|light mode|lights?)\b|太阳|夜|黑|天亮|白天|关灯|开灯|太亮|太暗/i, 'set_sky', q => ({ mode: /too (dark|dim)|can'?t see|brighter|太暗|太黑|看不清/i.test(q) ? 'day' : /too bright|hurt|darker|太亮|刺眼/i.test(q) ? 'night' : /\bday|turn .*\bon\b|lights? (back )?on|light mode|sunrise|白天|天亮|开灯/i.test(q) ? 'day' : /night|dark|moon|turn off|夜|黑|关灯/i.test(q) ? 'night' : undefined })],
+    [/\b(e-?mails?|contacts?|reach (him|out|tianbao)|get in touch|get hold of|message him|write to|collaborat\w*|work with (him|tianbao|you)|hir(e|es|ing)|join his)\b|邮箱|邮件|联系|合作|招(人|实习|生)/i, 'copy_email'],
     [/swim|stroke|lake|butterfly|游泳|蝶泳|仰泳|蛙泳|自由泳/i, 'swim', q => ({ stroke: /back|仰/i.test(q) ? 'backstroke' : /breast|蛙/i.test(q) ? 'breaststroke' : /free|自由/i.test(q) ? 'freestyle' : 'butterfly' })],
     [/red cap|photo|picture|glasses|glove|照片|帽子|合影/i, 'point_at_photo'],
     [/\b(ring|cube|robot arm)\b|机械臂|方块/i, 'move_cube'],
@@ -138,7 +186,8 @@
     [/advis|supervis|professor|导师/i, 'show', () => ({ what: 'advisors' })],
     [/intern|worked (at|for)|\bjobs?\b|compan(y|ies)|salesforce|alibaba|实习|公司|工作经历/i, 'show', () => ({ what: 'internships' })],
     [/award|hono(u)?rs?|fellowship|scholarship|prize|奖/i, 'show', () => ({ what: 'awards' })],
-    [/educat|degree|stud(y|ied)|universit|undergrad|school|学校|本科|学历|毕业|哪里读/i, 'show', () => ({ what: 'education' })],
+    [/\b(what|which) (does|do|is) (he|tianbao) (do|work|study|research|working)|\bis he an?\b|where('s| is) he from|他是(做|干)什么/i, 'show', () => ({ what: 'about' })],
+    [/\bhku\b|hong kong|harbin|哈工大|港大|educat|degree|stud(y|ied)|universit|undergrad|school|学校|本科|学历|毕业|哪里读/i, 'show', () => ({ what: 'education' })],
     [/reading list|review(er|ing)|阅读|审稿/i, 'show', () => ({ what: 'reading_lists' })],
     [/scholar|citation|github|twitter|linkedin|引用/i, 'show', () => ({ what: 'links' })]
   ];
@@ -148,11 +197,13 @@
     [/\b(who|about|bio|himself|introduce|intro)\b|是谁|介绍|他是/i, 'show', () => ({ what: 'about' })],
     [/\b(test|tasks?|benchmark|play|game|try|fun)\b|好玩|玩|测试|任务/i, 'show', () => ({ what: 'tasks' })]
   ];
+  const CHAT = /^(please )?(say )?(hi+|hello|hey+|yo|ok(ay)?|lol|haha\w*|thanks?|thank you|thx|cool|nice|great|good (morning|evening|afternoon|night)|bye+|gm|gn)\b[^?]{0,18}$|^are you\b|^who (made|are|built) you|^(你好|嗨|谢谢|多谢|再见|晚安|早上好|哈+)/i;
   function script(q) {
+    if (CHAT.test(q.trim())) return [['say', {}]];
     const n = N(q), hit = R => { const r = R.find(x => x[0].test(q)); return r && [r[1], r[2] ? r[2](q) : {}]; };
     if (/fuxuan|\bfriends?\b|朋友|好友|合照里|旁边/i.test(q) && !/paper|论文/i.test(q)) return [['show', { what: 'friend' }]];
     if (people.some(p => n.includes(p[1])) || (/\bwith\b|by|和|与|跟/.test(q) && people.some(p => { const l = p[1].split(' ').pop(); return l.length > 3 && new RegExp('\\b' + l + '\\b').test(n); }))) return [['find_papers', { query: q }]];
-    const r = hit(RULES); if (r) return [r[0] === 'give_up' ? ['give_up', {}] : r];
+    const r = hit(RULES); if (r) return [r];
     const top = rank(q), wants = /paper|论文|publication|publish/.test(n);
     if (/neurips|iclr|icml|emnlp|colm|ijcai|\bacl\b|first.author|lead author|一作|第一作者/.test(n) || wants || (top.length && top[0][0] > 2.600)) return [['find_papers', { query: q }]];
     return [hit(LATE) || ['give_up', { script: true }]];
@@ -163,13 +214,20 @@
     work(true); stopped = false; zh = /[\u4e00-\u9fff]/.test(q); clearChips();
     say(q, 'you'); if (home) rest(); $('#run').textContent = 'Stop';
     try {
+      const pick = choose(q); pending = null;
+      if (pick === 'no') return done(L('All right. Say it another way, or ask me what I can do.', '好的。换个说法，或者问问我会什么。')); if (pick) return void await pick[1]();
+      const fixed = fix(q); if (fixed !== q) { say(L(`Reading that as “${fixed}”.`, `我当你说的是“${fixed}”。`), 'soft'); q = fixed; }
       const steps = q.split(/\s*(?:[,;]?\s*\band then\b|[,;]?\s*\bthen\b|,\s*and\b|[;；]|，?然后|，?接着)\s*/i).filter(x => x.trim()).slice(0, 4);
       for (const step of steps) {
         let call;
         if (Site.brain && Site.brain.on) {
           const wait = say(L('Weighing it up.', '掂量一下。'), 'soft'), r = await Site.brain.ask(step); wait.remove(); check();
           say(r.top.slice(0, 3).filter((x, i) => !i || x[1] >= .01).map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join(', ') + `. ${(r.ms / 1000).toFixed(1)} s.`, 'soft');
-          if (r.top[0][1] < .5) { done(L("I'm not sure. Which one do you want?", '我拿不准，你想要哪个？')); const z = zh; for (const [want, c] of r.want) Site.brain.chip(want[0].toUpperCase() + want.slice(1), () => drive(() => { zh = z; return ACTIONS[c[0]](c[1], step); })); return; }
+          if (r.top[0][1] < .5 && !Site.brain.hintOf(step)) {
+            const t = topicOf(step), opts = []; if (t) opts.push([L(`Search his papers for “${t}”`, `在论文里找“${t}”`), () => ACTIONS.find_papers({ query: t })]);
+            for (const [want, c, k] of r.want) if (opts.length < 3 && k !== 'find_papers') opts.push([want[0].toUpperCase() + want.slice(1), () => ACTIONS[c[0]](c[1], step)]);
+            done(L("I'm not sure. Which one do you want? A number will do.", '我拿不准，你想要哪个？回我数字就行。')); return offer(opts);
+          }
           call = r.call;
         } else call = script(step)[0];
         await ACTIONS[call[0]](call[1], step); check();
@@ -202,5 +260,5 @@
     try { await fn({ click, type, think, tap, hover, move, press, act, view, wait: async ms => { await sleep(ms); check(); } }); return true; }
     catch (e) { if (e !== Stop) throw e; return false; } finally { work(false); stopped = false; }
   }
-  Site.agent = { run, script, actions: Object.keys(ACTIONS), show: Object.keys(SHOW), line: say, chips: clearChips, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) for (let i = 0; i < 2; i++) { pal.classList.add('down'); await sleep(140); pal.classList.remove('down'); await sleep(140); } }, point: () => point(false), rank, get busy() { return busy; } };
+  Site.agent = { run, script, fix, topicOf, choose, offer, actions: Object.keys(ACTIONS), show: Object.keys(SHOW), line: say, chips: clearChips, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) for (let i = 0; i < 2; i++) { pal.classList.add('down'); await sleep(140); pal.classList.remove('down'); await sleep(140); } }, point: () => point(false), rank, get busy() { return busy; } };
 })();

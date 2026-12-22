@@ -30,29 +30,41 @@
     links: [['show', { what: 'links' }], 'open his profile on another site', ['Where is his GitHub?', 'Google Scholar link', 'Is he on LinkedIn?', 'his X account', 'Does he have Twitter?', '他的推特在哪', '他的谷歌学术']],
     reading_lists: [['show', { what: 'reading_lists' }], 'see the reading lists he keeps for other researchers', ['Does he keep any reading lists?', 'Where is his list on world models?', '他整理的阅读清单']],
     tasks: [['show', { what: 'tasks' }], 'play with the tasks on this page', ['Give me something to try', 'Is there a game here?', 'I am bored', 'How does the benchmark on this page work?', '有什么好玩的', '我想试试那些任务', 'Let me play']],
+    cv: [['cv', {}], 'get his CV or resume', ['Where is his CV?', 'Do you have a resume?', 'CV please', 'download resume pdf', '有他的简历吗', '简历下载']],
+    help: [['help', {}], 'find out what this page or its agent can do', ['What can you do?', 'help', 'How do I use this?', 'What are my options?', 'I do not know what to ask', '你能做什么', '怎么用', '有什么功能']],
     small_talk: [['say'], 'say hello, thanks or goodbye, or make small talk', ['good morning', 'How are you?', 'thank you so much', 'see you later', 'hey there', 'Are you a robot?', "lovely day, isn't it", '你好', '谢谢', '再见', '你是谁', 'Tell me something funny']],
     give_up: [['give_up', {}], 'ask for something that has nothing to do with this website', ['What is the capital of Peru?', 'Buy me a coffee', 'Play some music', 'What is his phone number?', 'How much money does he make?', 'Is he single?', 'Write an essay for me', 'What is 17 times 23?', 'Translate this into French', '帮我点外卖', '今天股票怎么样', '给我写段代码', '讲个故事']]
   };
   const K = Object.keys(O), HINT = 4;
+  /* What visitors usually come for, before they say a word. Toys are fun, but few people ask for them. */
+  const PRIOR = { find_papers: 1.5, about: .5, copy_email: .5, cv: 0, help: 0, small_talk: .5, give_up: .5, marks: -1.5, tree: -1.5, butterfly: -1, backstroke: -1, breaststroke: -1, freestyle: -1, move_cube: -1, point_at_photo: -1, reading_lists: -.5, praise: -.5, tasks: -.5 };
+  const PAPERS = Site.papers.map(p => `Paper: ${p.title}\nSummary: ${p.tldr}\nWhat people type when they look for this paper:\n- `);
   const PROMPTS = K.map(k => `Visitors who want to ${O[k][1]} say things like:\n${O[k][2].map(x => '- ' + x + '\n').join('')}- `);
   const CHAT = "You are a small, cheerful agent who lives in the README on Tianbao Xie's homepage. Reply in one short sentence, in the visitor's language.";
   const idOf = ([name, a = {}]) => ({ show: a.what, set_sky: a.mode, swim: a.stroke, see_page_as: a.view, say: 'small_talk' })[name] || name;
 
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });
   function rank(scores, hint) {   // turns the model's scores into percentages, best first
-    const s = scores.map((x, i) => x + (K[i] === hint ? HINT : 0)), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
+    const s = scores.map((x, i) => x + (PRIOR[K[i]] || 0) + (K[i] === hint ? HINT : 0)), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
     return e.map((x, i) => [K[i], x / z]).sort((a, b) => b[1] - a[1]);
   }
   const callOf = (id, q) => { const [name, args] = O[id][0]; return [name, args || (name === 'find_papers' ? { query: q } : {})]; };
   /* The script's keyword match goes in as a hint. The model still decides. */
+  const hintOf = q => { const c = A.script(q)[0]; return c[0] === 'give_up' && c[1].script ? '' : idOf(c); };
+  const weigh = (q, set) => send({ type: 'weigh', q, set });
   async function ask(q) {
-    const h = idOf(A.script(q)[0]), r = await send({ type: 'weigh', q }), top = rank(r.scores, h === 'give_up' ? '' : h), id = top[0][0], call = callOf(id, q);
+    const r = await weigh(q), top = rank(r.scores, hintOf(q)), id = top[0][0], call = callOf(id, q);
     if (id === 'small_talk') {
       const t = (await send({ type: 'chat', messages: [{ role: 'system', content: CHAT }, { role: 'user', content: q }] })).text.trim().split(/(?<=[.!?。！？])\s*/)[0].slice(0, 160);
       // Small talk is fine. Facts about a real person from a model this small are not.
       if (t && !/\b(he|his|him|tianbao|xie|born|papers?)\b|他|天宝/i.test(t)) call[1] = { text: t };
     }
-    return { call, top, ms: r.ms, want: top.slice(0, 2).map(([k]) => [O[k][1], callOf(k, q)]) };
+    return { call, top, ms: r.ms, want: top.filter(([k]) => !/^(small_talk|give_up|help|marks|tree)$/.test(k)).map(([k, p]) => [O[k][1], callOf(k, q), k, p]) };
+  }
+  /* The same trick for papers: whose summary makes these words likeliest? Needs a graphics card to be quick. */
+  async function papers(q) {
+    if (!gpu) return null; const r = await weigh(q, 'papers'), m = Math.max(...r.scores), e = r.scores.map(x => Math.exp(x - m)), z = e.reduce((a, c) => a + c);
+    return e.map((x, i) => [Site.papers[i], x / z]).sort((a, c) => c[1] - a[1]);
   }
 
   function chip(label, f) { let p = log.lastElementChild; if (!p || !p.classList.contains('try')) { p = document.createElement('p'); p.className = 'try'; log.append(p); } const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { p.remove(); f(); }); p.append(b); log.scrollTop = log.scrollHeight; }
@@ -69,7 +81,7 @@
       else if (d.type === 'answer') { wait[d.id][0](d); delete wait[d.id]; }
       else if (d.type === 'error') { if (d.id && wait[d.id]) { wait[d.id][1](new Error(d.message)); delete wait[d.id]; } else quit('The model could not be loaded: ' + d.message.slice(0, 140) + ' The script keeps the job.'); }
     };
-    worker.postMessage({ type: 'load', gpu, prompts: PROMPTS });
+    worker.postMessage({ type: 'load', gpu, sets: { actions: PROMPTS, papers: gpu ? PAPERS : [] } });
   }
 
   /* Script, model and both together, on the same requests, graded on the action they choose. */
@@ -84,7 +96,7 @@
   async function grade() {
     if (!ready || A.busy) return; const line = A.line('Grading.', 'soft'), miss = []; let script = 0, model = 0, both = 0, ms = 0;
     for (const [i, [q, want]] of T.entries()) {
-      const r = await send({ type: 'weigh', q }), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, h === 'give_up' ? '' : h)[0][0];
+      const r = await weigh(q), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, hintOf(q))[0][0];
       ms += r.ms; script += h === want; model += alone === want; both += told === want; if (told !== want) miss.push(`${q}  ->  ${told}, not ${want}`);
       line.textContent = `Request ${i + 1} of ${T.length}. Script ${script}, model ${model}, together ${both}.`; log.scrollTop = log.scrollHeight;
     }
@@ -104,5 +116,5 @@
     if (!gpu) A.line('This browser has no WebGPU, so the file is larger and I will think slowly.', 'soft');
     chip(here ? 'Switch' : `Download ${mb} MB and switch`, load);
   });
-  const brain = Site.brain = { on: false, ask, grade, load, chip, idOf, tests: T, get ready() { return ready; } }; set(false);
+  const brain = Site.brain = { on: false, ask, papers, weigh, rank, hintOf, keys: K, prior: PRIOR, words: K.map(k => O[k][1] + ' ' + O[k][2].join(' ')).join(' '), grade, load, chip, idOf, tests: T, get ready() { return ready; } }; set(false);
 })();

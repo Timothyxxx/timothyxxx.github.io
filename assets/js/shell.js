@@ -22,7 +22,7 @@
     install: () => $('#brain').click(),
     replay: () => $('#replay').click(), history: () => out($('#steps').textContent + ', the last one ' + $('#act').textContent, 'pre'),
     whoami: () => out($('#bd-visits').hidden ? 'Someone who types whoami into a homepage.' : `Visitor ${$('#bd-visits b').textContent}. Someone who types whoami into a homepage.`),
-    clear: () => { $('#log').replaceChildren(); }, pwd: () => out('/home/tianbao/README.md', 'pre'), date: () => out(`${$$('time').map(t => t.textContent + ' ' + (/Hong/.test(t.dataset.tz) ? 'Hong Kong' : 'San Francisco')).join(', ')}`, 'pre'),
+    clear: () => { $('#log').replaceChildren(); }, pwd: () => out('/home/tianbao/README.md', 'pre'), date: () => out(`${$$('time').map(t => t.textContent + ' ' + ({ Asia: 'Hong Kong', Europe: 'London' }[t.dataset.tz.split('/')[0]] || 'San Francisco')).join(', ')}`, 'pre'),
     sudo: a => /sandwich/.test(a) ? out('Okay.') : out('You are not in the sudoers file. Nobody is. It is a homepage.'),
     rm: a => { if (/-\w*r/.test(a)) { out('Removing everything. Mind your head.'); setTimeout(Site.gravity.start, 700); } else out('rm: it is a homepage. Be brave, use -rf.'); },
     gravity: () => Site.gravity.start(), man: () => $('#doc .lead').scrollIntoView({ block: 'center' }), echo: a => out(a.replace(/^(["'])(.*)\1$/, '$2'), 'pre'),
