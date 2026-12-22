@@ -41,15 +41,16 @@
       else { svg.innerHTML = box(t.b, '#d3172f'); out.textContent = `It is there, in the box. ${hits} of ${tries} so far.`; }
       next();
     }
-    shot.addEventListener('click', e => { const r = shot.getBoundingClientRect(); at((e.clientX - r.left) / r.width * 1225, (e.clientY - r.top) / r.height * 908); });
+    const fig = shot.closest('.photo'), wake = () => { if (fig.classList.contains('on')) return false; fig.classList.add('on'); return true; };
+    shot.addEventListener('click', e => { if (wake()) return; const r = shot.getBoundingClientRect(); at((e.clientX - r.left) / r.width * 1225, (e.clientY - r.top) / r.height * 908); });
     shot.addEventListener('keydown', e => {
       const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], s = e.shiftKey ? 4 : 22;
       if (d) { kx = clamp(kx + d[0] * s, 0, 1225); ky = clamp(ky + d[1] * s, 0, 908); if (!wait) svg.innerHTML = `<path d="M${kx - 26} ${ky}H${kx + 26}M${kx} ${ky - 26}V${ky + 26}" stroke="#fff" stroke-width="7"/><path d="M${kx - 26} ${ky}H${kx + 26}M${kx} ${ky - 26}V${ky + 26}" stroke="#e95420" stroke-width="3"/>`; e.preventDefault(); }
-      else if (e.key === 'Enter' || e.key === ' ') { at(kx, ky); e.preventDefault(); }
+      else if (e.key === 'Enter' || e.key === ' ') { if (!wake()) at(kx, ky); e.preventDefault(); }
     });
     $('#g-none').addEventListener('click', () => none());
     $('#g-agent').addEventListener('click', () => Site.agent && Site.agent.point());
-    Site.pointing = { cur, at, none, set(n) { clearTimeout(wait); wait = 0; i = n; show(); }, el: shot };
+    Site.pointing = { cur, at, none, set(n) { wake(); clearTimeout(wait); wait = 0; i = n; show(); }, el: shot };
     show();
   })();
 
@@ -142,9 +143,9 @@
     }
     function draw() {
       const { c, w: cw, h: ch } = Site.fit(cv); W = cw; H = ch; const s = S(); c.clearRect(0, 0, W, H); c.save(); c.scale(s, s);
-      const dark = Site.root.dataset.theme === 'dark', ink = dark ? '#f8ecf3' : '#2c001e', g = G(), ww = W / s;
-      c.fillStyle = dark ? '#56752a' : '#8db43f'; c.fillRect(0, g, ww, 40);
-      const r = ring(); c.lineWidth = 5; c.strokeStyle = state.armInRing ? '#12a150' : (dark ? '#c9ec7a' : '#5f8a1c'); c.setLineDash(state.armInRing ? [] : [9, 7]); c.beginPath(); c.arc(r.x, r.y, 27, 0, 7); c.stroke(); c.setLineDash([]);
+      const dark = Site.root.dataset.theme === 'dark', ink = dark ? '#e8e5ec' : '#1b1b1b', g = G(), ww = W / s;
+      c.fillStyle = dark ? '#332d3d' : '#dcdcdc'; c.fillRect(0, g, ww, 40);
+      const r = ring(); c.lineWidth = 5; c.strokeStyle = state.armInRing ? '#12a150' : (dark ? '#a19aab' : '#8a8a8a'); c.setLineDash(state.armInRing ? [] : [9, 7]); c.beginPath(); c.arc(r.x, r.y, 27, 0, 7); c.stroke(); c.setLineDash([]);
       // reward over time
       if (hist.length > 2) {
         const lo = Math.min(...hist), hi = Math.max(...hist, lo + .3), x0 = 24, y0 = 26, hh = 46; c.strokeStyle = ink; c.lineWidth = 2; c.beginPath();

@@ -1,12 +1,12 @@
-/* A swimmer who still remembers all four strokes, and swims them in medley order. */
+/* The last line on the page is a string of 1-D water. Nothing moves until something touches it,
+   and then it follows the wave equation. A swimmer who still remembers all four strokes lives on it. */
 (function () {
-  const { $, $$, calm } = Site, cv = $('#swim');
-  const ST = { butterfly: [92, 5.200], backstroke: [62, 4.200], breaststroke: [56, 3.600], freestyle: [84, 5.600] };
-  const ORDER = Object.keys(ST), LEG = 6; let left = LEG;   // seconds per stroke
-  let s = 'butterfly', x = -60, ph = 0, rings = [], last = 0;
-  $$('#strokes button').forEach(b => b.addEventListener('click', () => { set(b.dataset.s); left = LEG * 2; }));
-  function set(k) { s = k; $$('#strokes button').forEach(o => o.setAttribute('aria-pressed', o.dataset.s === k)); }
-  const SKIN = '#f3c9a5', INK = '#2c001e';
+  const { $, $$, calm, clamp } = Site, cv = $('#swim'), ST = { butterfly: [66, 5.200], backstroke: [46, 4.200], breaststroke: [42, 3.600], freestyle: [60, 5.600] }, ORDER = Object.keys(ST), LEG = 6, DX = 4;
+  let left = LEG, s = 'butterfly', x = -90, ph = 0, u = new Float32Array(0), v = u, my = null, mx = 0, drops = [];
+  const btns = () => $$('[data-s]', $('#doc'));
+  btns().forEach(b => b.addEventListener('click', () => { set(b.dataset.s); left = LEG * 2; }));
+  function set(k) { s = k; btns().forEach(o => o.setAttribute('aria-pressed', o.dataset.s === k)); Site.emit('stroke'); }
+  const SKIN = '#f3c9a5'; let INK = '#1b1b1b';
   function limb(c, pts, w) { c.lineCap = c.lineJoin = 'round'; for (const [col, lw] of [[INK, w + 4.500], [SKIN, w]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke(); } }
   function arm(c, sh, th, len, bend) { const e = [sh[0] + Math.cos(th) * len * .5, sh[1] + Math.sin(th) * len * .5], t2 = th + bend; limb(c, [sh, e, [e[0] + Math.cos(t2) * len * .5, e[1] + Math.sin(t2) * len * .5]], 7); }
   function swimmer(c) {
@@ -23,18 +23,26 @@
     c.fillStyle = INK; c.beginPath(); bk ? c.arc(hx - 1, hy - 5.500, 1.700, 0, 7) : c.arc(hx + 5.500, hy + 2.500, 1.700, 0, 7); c.fill();
     if (!br && !fly) arm(c, sh, ph, 42, bk ? 0 : over(ph)); if (fly) arm(c, sh, ph, 42, .15); if (br) arm(c, sh, .12 + 1.250 * (1 + Math.sin(ph)) / 2, 40, -.5);
   }
-  function frame(dt, t) {
-    const { c, w, h } = Site.fit(cv), [v, om] = ST[s], y = h * .5 + 4 * Math.sin(t * 1.600), k = Math.min(1.500, .95 + w / 2400); c.clearRect(0, 0, w, h);
-    const surge = s === 'breaststroke' ? 1 + .7 * Math.sin(ph + 1.600) : s === 'butterfly' ? 1 + .4 * Math.sin(ph) : 1; x += v * surge * dt; const turn = Math.floor(ph / (Math.PI * 2)); ph = (ph + om * dt) % (Math.PI * 2000); left -= dt;
-    if (left <= 0 && Math.floor(ph / (Math.PI * 2)) !== turn) { set(ORDER[(ORDER.indexOf(s) + 1) % 4]); left = LEG; for (let i = 0; i < 4; i++) rings.push({ x: x + (i * 26 - 30) * k, r: 5 + i * 3, a: .8 }); }   // change with the arms out in front
-    if (x > w + 120) { x = -120; rings = []; }
-    c.lineWidth = 2; for (let i = 0; i < 9; i++) { const yy = 24 + i * (h - 30) / 9; c.strokeStyle = `rgba(255,255,255,${.1 + .05 * (i % 3)})`; c.beginPath(); for (let X = (i * 137 % 90) - 60; X < w; X += 260 + i * 17) { const o = 14 * Math.sin(t * .5 + i); c.moveTo(X + o, yy); c.quadraticCurveTo(X + 40 + o, yy - 7, X + 84 + o, yy); } c.stroke(); }
-    if (t - last > .42) { last = t; rings.push({ x: x + 40 * k, r: 6, a: .55 }, { x: x - 62 * k, r: 3, a: .4 }); }
-    rings = rings.filter(r => r.a > .02); rings.forEach(r => { r.r += 34 * dt; r.a -= .26 * dt; c.strokeStyle = `rgba(255,255,255,${Math.max(0, r.a)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(r.x, y + 6, r.r * 1.700, r.r * .42, 0, 0, 7); c.stroke(); });
-    const wl = y + 5; c.save(); c.beginPath(); c.rect(0, wl, w, h); c.clip(); c.globalAlpha = .32; c.translate(x, y); c.scale(k, k); swimmer(c); c.restore();
-    c.save(); c.beginPath(); c.rect(0, 0, w, wl); c.clip(); c.translate(x, y); c.scale(k, k); swimmer(c); c.restore();
-    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.500; c.beginPath(); c.moveTo(x - 74 * k, wl); c.quadraticCurveTo(x - 20 * k, wl + 5, x + 54 * k, wl); c.stroke();
+  function hit(X, f, r = 3) { const i = Math.round(X / DX); for (let k = -r; k <= r; k++) if (v[i + k] !== undefined) v[i + k] += f * Math.exp(-k * k / (r * r * .4)); }
+  function frame(dt) {
+    const { c, w, h } = Site.fit(cv), N = Math.ceil(w / DX) + 1, mid = h * .5, k = .62; INK = Site.css('--ink'); c.clearRect(0, 0, w, h);
+    if (u.length !== N) { u = new Float32Array(N); v = new Float32Array(N); }
+    const [sp, om] = ST[s], surge = s === 'breaststroke' ? 1 + .7 * Math.sin(ph + 1.600) : s === 'butterfly' ? 1 + .4 * Math.sin(ph) : 1, was = ph;
+    x += sp * surge * dt; ph = (ph + om * dt) % (Math.PI * 2000); left -= dt; const turn = Math.floor(ph / (Math.PI * 2)) !== Math.floor(was / (Math.PI * 2));
+    if (left <= 0 && turn) { set(ORDER[(ORDER.indexOf(s) + 1) % 4]); left = LEG; hit(x + 20, 150); }
+    if (x > w + 90) x = -90 - w * .25;
+    if (turn || (s === 'freestyle' && Math.sin(ph) > 0 !== Math.sin(was) > 0)) { hit(x + 30 * k, s === 'butterfly' ? 190 : 110); hit(x - 58 * k, 60, 2); }
+    drops.forEach(d => { d.vy += 620 * dt; d.x += d.vx * dt; d.y += d.vy * dt; }); drops = drops.filter(d => { const i = Math.round(d.x / DX); if (d.vy > 0 && d.y > mid + (u[i] || 0)) { hit(d.x, 46, 1); return false; } return true; });
+    for (let q = 0; q < 3; q++) { const t = dt / 3; for (let i = 1; i < N - 1; i++) v[i] += ((u[i - 1] + u[i + 1] - 2 * u[i]) * 1500 - u[i] * 5 - v[i] * 1.700) * t; for (let i = 1; i < N - 1; i++) u[i] = clamp(u[i] + v[i] * t, -h * .42, h * .42); }
+    const i0 = clamp(Math.round(x / DX), 0, N - 1), y = mid + (u[i0] || 0) - 1, line = close => { c.beginPath(); for (let i = 0; i < N; i++) c.lineTo(i * DX, mid + u[i]); if (close) { c.lineTo(w, close > 0 ? h : 0); c.lineTo(0, close > 0 ? h : 0); c.closePath(); } };
+    c.save(); line(1); c.clip(); c.globalAlpha = .2; c.translate(x, y); c.scale(k, k); swimmer(c); c.restore();
+    c.save(); line(-1); c.clip(); c.translate(x, y); c.scale(k, k); swimmer(c); c.restore();
+    c.strokeStyle = Site.css('--soft'); c.lineWidth = 1.250; line(0); c.stroke(); c.fillStyle = Site.css('--soft'); drops.forEach(d => { c.beginPath(); c.arc(d.x, d.y, d.r, 0, 7); c.fill(); });
   }
-  if (calm.matches) { x = 220; ph = 5.200; const f = () => frame(0, 0); requestAnimationFrame(f); addEventListener('resize', f); $$('#strokes button').forEach(b => b.addEventListener('click', f)); }
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r.height / 2]; };
+  cv.addEventListener('pointermove', e => { const [X, Y, m] = at(e), i = Math.round(X / DX); if (my !== null && Math.abs(Y - m - (u[i] || 0)) < 26) hit(X, clamp((Y - my) * 26 + (X - mx) * .8, -260, 260), 4); my = Y; mx = X; });
+  cv.addEventListener('pointerleave', () => { my = null; });
+  cv.addEventListener('pointerdown', e => { const [X, , m] = at(e); hit(X, 400, 5); for (let i = 0; i < 12; i++) drops.push({ x: X, y: m, vx: (Math.random() - .5) * 190, vy: -110 - Math.random() * 190, r: 1 + Math.random() * 1.600 }); });
+  if (calm.matches) { x = 220; ph = 5.200; const f = () => frame(0); requestAnimationFrame(f); addEventListener('resize', f); btns().forEach(b => b.addEventListener('click', f)); Site.on('theme', f); }
   else Site.loop(cv, frame);
 })();

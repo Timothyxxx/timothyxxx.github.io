@@ -1,15 +1,15 @@
-/* The agent in the cabin: one pair of hands, two brains.
+/* The agent in the README: one pair of hands, two brains.
    A brain turns a request into actions such as find_papers(query="robots"). The script below does it with rules.
    brain.js can swap in a small language model that runs in the visitor's browser. The hands are the same either way:
    a mouse that really clicks what is under it. The agent says FAIL when it doesn't know. */
 (function () {
   const { $, $$, sleep, calm, papers, state, nameOf, esc, clamp } = Site;
-  const me = $('#agent'), log = $('#log'), form = $('#ask'), input = $('#task'), cabin = $('.cabin'), win = $('#window');
+  const me = $('#agent'), log = $('#log'), form = $('#ask'), input = $('#task'), win = $('#window');
   let x = 0, y = 0, away = false, home = true, busy = false, stopped = false, zh = false, scrolls = 0;
   const Stop = Symbol('stop'), check = () => { if (stopped) throw Stop; };
-  const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = home && (y < 62 || away) ? 0 : 1; };
-  // At home on the deck. While the cabin is still below the fold it waits in the right margin, then walks over as you scroll.
-  function rest() { const r = cabin.getBoundingClientRect(), dx = Math.min(r.left + r.width * .8, innerWidth - 62), dy = r.top + r.height * .772, floor = innerHeight - 118, t = clamp((dy - floor) / 260, 0, 1); away = innerWidth <= 860 && dy > floor + 6; x = dx + (innerWidth - 46 - dx) * t; y = Math.min(dy, floor); put(); }
+  const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = home && away ? 0 : 1; };
+  // At home it waits by the prompt, and it is out of sight when the prompt is.
+  function rest() { const r = win.getBoundingClientRect(); x = r.right - 34; y = r.bottom - 6; away = r.bottom < 60 || y > innerHeight - 8; put(); }
   const L = (en, cn) => zh ? cn : en;
 
   function say(text, cls) { const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
@@ -58,7 +58,7 @@
   }
   const box = $('#q');
   async function filterPapers(text, first) {
-    if ($('#chips [aria-pressed=true]').dataset.topic !== 'all' && !first) await click($('#chips [data-topic=all]'));
+    if (!text && !first && $('#chips [aria-pressed=true]').dataset.topic !== 'all') await click($('#chips [data-topic=all]'));
     if (first) await click($('#chips [data-topic=first]'));
     if (text) await type(box, text); else if (box.value) { box.value = ''; Site.paperList.apply(); }
     const n = state.visible.length, names = state.visible.slice(0, 3).map(i => { const p = Site.paperList.by[i]; return p.short || p.title.split(':')[0]; }).join(', ');
@@ -68,22 +68,20 @@
   async function openPaper(p) {
     const key = p.short ? p.short.split(' ')[0] : p.title.split(':')[0].split(' ').slice(0, 3).join(' ');
     await think(L(`That sounds like ${p.short || p.title.split(':')[0]}.`, `应该是 ${p.short || p.title.split(':')[0]}。`));
-    if ($('#chips [aria-pressed=true]').dataset.topic !== 'all') await click($('#chips [data-topic=all]'));
     await type(box, key); const b = $('#p-' + p.id + ' h4 button'); if (b.getAttribute('aria-expanded') !== 'true') await click(b); else await hover(b);
     done(`${p.short || p.title.split(':')[0]}, ${p.venue}. ${p.tldr}`);
   }
-  const block = h => $$('.cols h3').find(e => e.textContent === h).parentElement;
 
   /* ---- actions: the only things the agent can do, whichever brain is asking ---- */
   const nice = p => p.short || p.title.split(':')[0];
   const SHOW = {
-    advisors: () => hover($('.bio p a[href*=taoyds]')).then(() => done(L('Tao Yu, Lingpeng Kong and Ben Kao, at HKU.', '香港大学的 Tao Yu、Lingpeng Kong 和 Ben Kao。'))),
-    internships: () => hover(block('Research internships')).then(() => done(L('Salesforce Research in Singapore, then the Qwen team at Alibaba.', '先是新加坡的 Salesforce Research，后来是阿里巴巴的 Qwen 团队。'))),
-    awards: () => hover(block('Honours')).then(() => done(L('AI25 in 2025, the Hong Kong PhD Fellowship, and a few before them.', '2025 年的 AI25、香港博士研究生奖学金，还有之前的几项。'))),
-    education: () => hover(block('Education')).then(() => done(L('PhD at the University of Hong Kong, after Harbin Institute of Technology.', '本科哈工大，博士在香港大学。'))),
-    reading_lists: () => hover(block('For the community')).then(() => done(L('Here.', '在这里。'))),
+    advisors: () => hover($('#phd a[href*=taoyds]')).then(() => done(L('Tao Yu, Lingpeng Kong and Ben Kao, at HKU.', '香港大学的 Tao Yu、Lingpeng Kong 和 Ben Kao。'))),
+    internships: () => hover($('#c-work')).then(() => done(L('Salesforce Research in Singapore, then the Qwen team at Alibaba.', '先是新加坡的 Salesforce Research，后来是阿里巴巴的 Qwen 团队。'))),
+    awards: () => hover($('#c-award')).then(() => done(L('AI25 in 2025, the Hong Kong PhD Fellowship, and a few before them.', '2025 年的 AI25、香港博士研究生奖学金，还有之前的几项。'))),
+    education: () => hover($('#c-edu')).then(() => done(L('PhD at the University of Hong Kong, after Harbin Institute of Technology.', '本科哈工大，博士在香港大学。'))),
+    reading_lists: () => hover($('#c-lists')).then(() => done(L('Here.', '在这里。'))),
     friend: () => hover($('.photo figcaption a')).then(() => done(L('Fuxuan Wei, his good friend. They wrote GL-GIN together, and that is the two of them in the photo.', '他的好朋友 Fuxuan Wei。两人一起写了 GL-GIN，照片里就是他们俩。'))),
-    about: () => hover($('.bio h2')).then(() => done(L('He builds the places where agents learn to use computers.', '他搭建让 agent 学会用电脑的环境。'))),
+    about: () => hover($('.lead')).then(() => done(L('He builds the places where agents learn to use computers.', '他搭建让 agent 学会用电脑的环境。'))),
     tasks: () => hover($('#tasks')).then(() => done(L('Eight tasks. Your turn.', '八个任务，轮到你了。'))),
     links: q => hover($$('.social a').find(e => N(q).includes(N(e.textContent.split(' ').pop()))) || $('.social a')).then(() => done(L("Here is the link. I'll leave the pressing to you.", '链接在这里，点不点由你。')))
   };
@@ -102,9 +100,10 @@
     async set_sky({ mode }) {
       const dark = Site.root.dataset.theme === 'dark';
       if (dark && mode === 'night') return done(L('It is already night.', '已经是晚上了。')); if (!dark && mode === 'day') return done(L('It is already day.', '现在就是白天。'));
-      await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。'));
+      if (!$('#sun')) return done(L('Somebody deleted the sun. It is in the source, under Code.', '有人把太阳删了。去 Code 里把它写回来。'));
+      await think(L('One of these full stops is the sun.', '这里有一个句号其实是太阳。')); await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。'));
     },
-    async copy_email() { await think(L('His address is by the lake.', '邮箱在湖边。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); },
+    async copy_email() { await think(L('His address is near the end.', '邮箱在文末。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); },
     async swim({ stroke }) { await click($(`#strokes [data-s=${/^(butterfly|backstroke|breaststroke|freestyle)$/.test(stroke) ? stroke : 'butterfly'}]`)); done(L('He used to do all four. The red cap is mine.', '他以前四种泳姿都会。那顶红帽子是我的。')); },
     point_at_photo: () => point(true),
     async move_cube() { await think(L('I need a reward for this.', '先写个奖励函数。')); await click($('#r-tasks [data-r=ring]')); done(L('The reward is set. Now the arm works it out.', '奖励写好了，剩下交给机械臂。')); },
@@ -114,7 +113,7 @@
     async say({ text }) { await press(); done(text || L('Hello. Give me something to do.', '你好，给我点事做吧。')); },
     async give_up({ script }) {
       await think(L('Looking for that on the page.', '在页面上找一下。'));
-      fail(script ? L("FAIL. I'm a small script. Try a paper, a co-author, a year, or how to contact him. Or give me a language model, with the button beside the box.", 'FAIL。我只是一小段脚本。可以问我论文、合作者、年份或联系方式，也可以按输入框旁边的按钮，给我换个语言模型。')
+      fail(script ? L("FAIL. I'm a small script. Try a paper, a co-author, a year, or how to contact him. Or type install brain, and I get a language model.", 'FAIL。我只是一小段脚本。可以问我论文、合作者、年份或联系方式，也可以输入 install brain，给我换个语言模型。')
         : L("FAIL. That isn't on this page, and I only know this page.", 'FAIL。这个页面上没有，而我只认识这个页面。'));
     }
   };
@@ -182,7 +181,7 @@
     if (inner) return go(); if (busy) return; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
     try { await go(); } catch (e) { if (e !== Stop) throw e; } finally { busy = Site.busy = false; }
   }
-  form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (busy) { stopped = true; return; } if (!q) { input.focus(); Site.toast('Type a task first, or pick one above.'); return; } input.value = ''; if (matchMedia('(hover:none)').matches) input.blur(); run(q); });
+  form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (busy) { stopped = true; return; } if (!q) { input.focus(); Site.toast('Type a task first, or pick one above.'); return; } input.value = ''; if (Site.shell && Site.shell(q)) return; if (matchMedia('(hover:none)').matches) input.blur(); run(q); });
   log.addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (b) run(b.dataset.task); });
   // Any real input from the visitor takes the mouse back.
   ['pointerdown', 'wheel', 'touchstart'].forEach(k => addEventListener(k, e => { if (busy && e.isTrusted && !(e.target.closest && e.target.closest('#run'))) stopped = true; }, { passive: true, capture: true }));

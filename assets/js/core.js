@@ -35,7 +35,7 @@
       Site.state.copied = text; Site.emit('copy', text);
       Site.toast(ok ? say : 'Your browser blocked copying. Select the text instead.');
     },
-    setTheme(t) { root.dataset.theme = t; Site.emit('theme', t); },
+    setTheme(t) { if (Site.sunless) t = 'dark'; root.dataset.theme = t; Site.emit('theme', t); },
     // Canvas sized to its box, at device resolution.
     fit(cv) {
       const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
@@ -58,15 +58,15 @@
   $('#sun').addEventListener('click', () => Site.setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
   $$('.copy').forEach(b => b.addEventListener('click', () => Site.copy(b.dataset.copy, 'Email address copied')));
 
-  // Two clocks upstairs. The dot is a sun by day and a moon by night, there.
-  const clocks = $$('#clocks p').map(p => [p, new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: p.dataset.tz })]);
-  const tick = () => clocks.forEach(([p, f]) => { const t = f.format(new Date()), h = +t.slice(0, 2); $('b', p).textContent = t; $('i', p).className = h >= 6 && h < 18 ? 'day' : ''; }); tick(); setInterval(tick, 5000);
+  // The clocks in the last paragraph keep time.
+  const fmt = $$('time[data-tz]').map(t => [t, new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: t.dataset.tz })]);
+  const tick = () => fmt.forEach(([t, f]) => { t.textContent = f.format(new Date()); }); tick(); setInterval(tick, 5000);
 
-  // A little depth in the landscape when the mouse moves.
-  const sky = $('.sky'), layers = $$('.land [data-depth]');
-  if (matchMedia('(hover:hover)').matches) sky.addEventListener('pointermove', e => {
-    if (calm.matches) return;
-    const x = e.clientX / innerWidth - .5;
-    layers.forEach(l => { l.style.transform = `translateX(${(-x * l.dataset.depth).toFixed(1)}px)`; });
-  }, { passive: true });
+  // One full stop is the sun. At night the others come out as stars.
+  Site.stars = el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), hits = []; let n;
+    while ((n = w.nextNode())) if (/\.(?=\s|$)/.test(n.data) && !n.parentElement.closest('button,code,.sh,.paper,.do,.st,.g-row')) hits.push(n);
+    hits.forEach(n => { const f = document.createDocumentFragment(); n.data.split(/(\.(?=\s|$))/).forEach(p => { if (p === '.') { const i = document.createElement('i'); i.className = 'st'; i.style.setProperty('--d', (-Math.random() * 8).toFixed(1) + 's'); i.textContent = '.'; f.append(i); } else if (p) f.append(p); }); n.replaceWith(f); });
+  };
+  $$('#doc > p, #doc li').forEach(Site.stars);
 })();

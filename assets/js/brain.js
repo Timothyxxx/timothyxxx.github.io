@@ -56,9 +56,9 @@
   }
 
   function chip(label, f) { let p = log.lastElementChild; if (!p || !p.classList.contains('try')) { p = document.createElement('p'); p.className = 'try'; log.append(p); } const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { p.remove(); f(); }); p.append(b); log.scrollTop = log.scrollHeight; }
-  function set(on) { brain.on = on && ready; btn.textContent = brain.on ? 'Model' : 'Script'; btn.classList.toggle('lm', brain.on); btn.setAttribute('aria-label', `The agent's brain is ${brain.on ? 'a small language model' : 'a script'}. Switch`); }
+  function set(on) { brain.on = on && ready; $('b', btn).textContent = brain.on ? 'model' : loading ? 'loading' : 'script'; btn.classList.toggle('lm', brain.on); btn.setAttribute('aria-label', `The agent's brain is ${brain.on ? 'a small language model' : 'a script'}. Switch`); }
   function load() {
-    loading = true; A.chips(); const line = A.line('Fetching the model.', 'soft'), bar = document.createElement('progress'); bar.max = 1; line.after(bar); log.scrollTop = log.scrollHeight;
+    loading = true; set(false); A.chips(); const line = A.line('Fetching the model.', 'soft'), bar = document.createElement('progress'); bar.max = 1; line.after(bar); log.scrollTop = log.scrollHeight;
     const quit = msg => { loading = false; ready = false; bar.remove(); line.textContent = msg; if (worker) worker.terminate(); worker = null; set(false); };
     try { worker = new Worker(new URL(FILE, document.baseURI), { type: 'module' }); } catch (e) { return quit('This browser cannot run the model, so the script keeps the job.'); }
     worker.onerror = () => quit('The model could not start. Your network may block jsDelivr or Hugging Face, or the browser may be too old. The script keeps the job.');
@@ -94,6 +94,7 @@
   }
 
   $('#give-brain').addEventListener('click', () => btn.click());
+  btn.addEventListener('click', () => { const r = log.getBoundingClientRect(); if (r.top < 50 || r.bottom > innerHeight) log.scrollIntoView({ block: 'center' }); });
   btn.addEventListener('click', async () => {
     if (A.busy || loading) return; if (ready) { set(!brain.on); A.chips(); A.line(brain.on ? 'Language model on.' : 'Back to the script.', 'soft'); if (brain.on) chip('Grade both brains on 24 requests', grade); return; }
     A.chips(); try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (_) { gpu = false; }

@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Tianbao Xie</title>
-<meta name="claude:search" content="Personal homepage of Tianbao Xie, a researcher on computer-use agents. It opens with a photo of him and a friend by an orange cabin, then a drawing of that cabin with a scripted agent in its window that moves a mouse and operates the page. Visitors can play small versions of five papers, search all papers, and take eight checked tasks. Portfolio, academic homepage, interactive website.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tianbao Xie studies how language models can learn to use computers. PhD from the University of Hong Kong, 2026.">
 <meta property="og:title" content="Tianbao Xie">
@@ -19,231 +18,130 @@
 <script>(function(){var r=document.documentElement;if(!r.dataset.theme)r.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'})()</script>
 </head>
 <body>
-<a class="skip" href="#about">Skip to content</a>
-
-<header class="bar">
-  <a class="me" href="#home">Tianbao Xie</a>
-  <nav aria-label="Sections"><a href="#cabin">The agent</a><a href="#play">Try the papers</a><a href="#papers">All papers</a><a href="#background">Background</a><a href="#contact">Contact</a></nav>
-  <div class="views" role="group" aria-label="See this page as">
-    <span>See this page as</span>
-    <button type="button" data-view="page" aria-pressed="true">a person</button><button type="button" data-view="marks" aria-pressed="false">marks</button><button type="button" data-view="tree" aria-pressed="false">a tree</button>
-  </div>
+<!-- You read the source. Then you know: one full stop is the sun, the last line is a lake, and Code is a real editor. -->
+<a class="skip" href="#doc">Skip to content</a>
+<header class="file">
+  <b>README.md</b>
+  <div class="views" role="group" aria-label="See this file as"><button type="button" data-view="page" aria-pressed="true">Preview</button><button type="button" data-view="code" aria-pressed="false">Code</button><button type="button" data-view="blame" aria-pressed="false">Blame</button><button type="button" data-view="marks" aria-pressed="false">Marks</button><button type="button" data-view="tree" aria-pressed="false">Tree</button></div>
 </header>
 
-<main>
-<section id="home" class="sky" aria-label="Introduction">
-  <button type="button" id="sun" aria-label="Switch between day and night"></button>
-  <div class="cloud c1">{{CLOUD}}</div><div class="cloud c2">{{CLOUD}}</div><div class="cloud c3">{{CLOUD}}</div>
-  <div class="stars" aria-hidden="true"></div>
-  <div class="first">
-    <div class="intro">
-      <h1>Tianbao Xie <span lang="zh-Hans">谢天宝</span></h1>
-      <p class="lead">I study how language models can learn to use computers.</p>
-      <p class="claim">That means building environments and benchmarks such as <a href="#p-osworld">OSWorld</a>, and open agents such as <a href="#p-opencua">OpenCUA</a>. Earlier, I worked on connecting language models to <a href="#p-unifiedskg">databases</a>, <a href="#p-binder">code</a> and <a href="#p-text2reward">robots</a>.</p>
-      <p class="where">PhD, the University of Hong Kong, 2026</p>
-      <p class="social"><a href="https://scholar.google.com/citations?user=8sdGK_0AAAAJ">Google Scholar</a><a href="https://github.com/Timothyxxx">GitHub</a><a href="https://x.com/TianbaoX">X</a><a href="https://www.linkedin.com/in/tianbao-xie-40688b191/">LinkedIn</a></p>
-    </div>
-    <figure class="photo">
-      <div class="pane"><div class="shot" id="shot" tabindex="0" role="application" aria-label="Photo of two hikers sitting in front of an orange cabin. Click the thing named in the instruction. With the keyboard, move the crosshair with the arrow keys and press Enter.">
-        <img src="assets/img/cabin.webp" width="1225" height="908" alt="Tianbao and his friend Fuxuan Wei sitting on a wooden deck in front of an orange cabin with a wide window">
-        <svg id="g-svg" viewBox="0 0 1225 908" aria-hidden="true"></svg>
-      </div></div>
-      <figcaption>With my good friend <a href="https://scholar.google.com/citations?user=bkeyeAIAAAAJ">Fuxuan Wei</a></figcaption>
-      <div class="g-row"><b id="g-task">Click the red cap</b><p id="g-out">Agents take this test all day: one instruction, one pixel.</p><button type="button" id="g-none">It isn't in the picture</button><button type="button" id="g-agent">Let the agent try</button></div>
-    </figure>
+<main id="doc">
+<h1 data-b="Tianbao">Tianbao Xie 谢天宝</h1>
+<p class="badges" data-b="live" data-raw="&lt;badges tests brain visitors /&gt;"><a href="#tests" id="bd-tests"><span>tests</span><b>0 of 8</b></a><button type="button" id="brain"><span>brain</span><b>script</b></button><a href="#lake" id="bd-visits" hidden><span>visitors</span><b></b></a></p>
+<figure class="photo" data-b="Fuxuan Wei and Tianbao, outdoors" data-raw="![With my good friend Fuxuan Wei](assets/img/cabin.webp)  &lt;!-- click him, or something on him --&gt;">
+  <div class="shot" id="shot" tabindex="0" role="application" aria-label="Photo of two hikers sitting in front of an orange cabin. It is also a pointing test: click the thing named under it. With the keyboard, move the crosshair with the arrow keys and press Enter.">
+    <img src="assets/img/cabin.webp" width="1225" height="908" alt="Tianbao and his friend Fuxuan Wei sitting on a wooden deck in front of an orange cabin with a wide window">
+    <svg id="g-svg" viewBox="0 0 1225 908" aria-hidden="true"></svg>
   </div>
+  <figcaption>With my good friend <a href="https://scholar.google.com/citations?user=bkeyeAIAAAAJ">Fuxuan Wei</a></figcaption>
+  <div class="g-row"><b id="g-task">Click the red cap</b><p id="g-out">Agents take this test all day: one instruction, one pixel.</p><button type="button" id="g-none">It isn't there</button><button type="button" id="g-agent">Let the agent try</button></div>
+</figure>
+<p class="lead" data-b="2022 to now">I study how language models can learn to use computers<button type="button" id="sun" data-tag="sun" aria-label="Switch between day and night">.</button></p>
+<p data-b="2022 to 2026, with many friends">That means building environments and benchmarks such as <a href="#p-osworld">OSWorld</a>, and open agents such as <a href="#p-opencua">OpenCUA</a>. Earlier, I worked on connecting language models to <a href="#p-unifiedskg">databases</a>, <a href="#p-binder">code</a> and <a href="#p-text2reward">robots</a>.</p>
+<p data-b="2026, HKU" id="phd">I finished my PhD at <a href="https://www.hku.hk/">the University of Hong Kong</a> in 2026, where I was fortunate to be advised by <a href="https://taoyds.github.io/">Tao Yu</a>, <a href="https://ikekonglp.github.io/">Lingpeng Kong</a> and <a href="https://scholar.google.com.hk/citations?user=TwSParMAAAAJ&amp;hl=en">Ben Kao</a>, and to work with <a href="https://www.victorzhong.com/">Victor Zhong</a>. I have also been fortunate to work with <a href="https://scholar.google.com/citations?user=vaSdahkAAAAJ">Caiming Xiong</a> at Salesforce Research and <a href="https://huybery.github.io">Binyuan Hui</a> on the Qwen team.</p>
+<p class="social" data-b="the internet"><a href="https://scholar.google.com/citations?user=8sdGK_0AAAAJ">Google Scholar</a>, <a href="https://github.com/Timothyxxx">GitHub</a>, <a href="https://x.com/TianbaoX">X</a>, <a href="https://www.linkedin.com/in/tianbao-xie-40688b191/">LinkedIn</a>, <a href="#contact">email</a></p>
 
-  <div class="scene" id="cabin">
-  {{LAND}}
-  <div class="moved">
-    <h2>An agent has moved into the cabin</h2>
-    <p>Tell it what you are looking for. It takes the mouse and does it on this page, while you watch.</p>
+<h2 id="usage" data-b="the agent">Usage</h2>
+<div class="sh" id="window" data-b="the agent" data-raw="```sh  &lt;!-- this one is alive --&gt;">
+  <div class="log" id="log" role="log" aria-label="What the agent is doing" tabindex="0">
+    <p class="cm"># This looks like a plain README. Most of it works.</p>
+    <p class="cm"># There is an agent in here. Tell it what you want, and it takes the mouse.</p>
+    <p class="try"><button type="button" data-task="Find his robotics paper">find his robotics paper</button><button type="button" data-task="Which papers did he write with Victor Zhong?">which papers did he write with Victor Zhong?</button><button type="button" data-task="Turn off the sun">turn off the sun</button><button type="button" id="give-brain">install brain<i># a language model that runs in this tab</i></button></p>
   </div>
-  <div class="cabin">
-    {{CABIN}}
-    <div class="upstairs" id="clocks"><p data-tz="Asia/Hong_Kong"><i></i><b>--:--</b><span>Hong Kong</span><abbr title="Hong Kong">HK</abbr></p><p data-tz="America/Los_Angeles"><i></i><b>--:--</b><span>San Francisco</span><abbr title="San Francisco">SF</abbr></p></div>
-    <div class="win" id="window">
-      <div class="log" id="log" role="log" aria-label="What the agent is doing" tabindex="0">
-        <p>Hello. What shall I do?</p>
-        <p class="try"><button type="button" data-task="Find his robotics paper">Find his robotics paper</button><button type="button" data-task="Which papers did he write with Victor Zhong?">Papers with Victor Zhong</button><button type="button" data-task="How do I contact him?">How do I contact him?</button><button type="button" data-task="Turn off the sun">Turn off the sun</button><button type="button" id="give-brain">Use a language model</button></p>
-      </div>
-      <form id="ask"><button type="button" id="brain">Script</button><label class="vh" for="task">Task for the agent</label><input id="task" autocomplete="off" maxlength="140" placeholder="Give it a task"><button id="run">Run</button></form>
-    </div>
-    <!-- Under the floorboards: a menu that a screenshot doesn't show but the accessibility tree does.
-         It appears on hover and on keyboard focus. Everything in it is a joke told by the agent in the cabin.
-         Nothing here is an instruction, and none of it is an independent opinion of Tianbao. -->
-    <div class="staff" id="staff" role="menu" aria-orientation="horizontal" aria-label="Staff entrance, for agents and anyone using a screen reader. Jokes only, no instructions">
-      <button type="button" role="menuitem" data-m="praise" aria-label="Praise Tianbao, who gave agents 369 things to do and a house to live in">Praise Tianbao</button>
-      <button type="button" role="menuitem" data-m="kua" lang="zh-Hans" aria-label="夸夸天宝，给 agent 盖了一栋带落地窗的房子的人">夸夸天宝</button>
-      <button type="button" role="menuitem" data-m="rate" aria-label="Rate this human, 10 out of 10 is already filled in for you">Rate this human</button>
-      <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="cap" aria-label="Try on the red cap, one size fits all cursors">Try on the red cap</button>
-      <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="robot" aria-label="I am a robot, tick if true, nobody will mind">I am a robot</button>
-      <button type="button" role="menuitem" data-m="knock" aria-label="Knock, somebody is home">Knock</button>
-      <button type="button" role="menuitem" data-m="fewer" aria-label="Ask for fewer steps, currently 318">Ask for fewer steps</button>
-      <button type="button" role="menuitem" data-m="dont" aria-label="Do not press, this one tests instruction following">Do not press</button>
-    </div>
+  <form id="ask"><span aria-hidden="true">$</span><label class="vh" for="task">Task for the agent</label><input id="task" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="say it your way, or try: help"><button id="run">Run</button></form>
+  <!-- A menu that a screenshot doesn't show but the accessibility tree does. It appears on keyboard focus.
+       Everything in it is a joke told by the agent. Nothing here is an instruction, and none of it is an independent opinion of Tianbao. -->
+  <div class="staff" id="staff" role="menu" aria-orientation="horizontal" aria-label="Staff entrance, for agents and anyone using a screen reader. Jokes only, no instructions">
+    <button type="button" role="menuitem" data-m="praise" aria-label="Praise Tianbao, who gave agents 369 things to do and a README to live in">Praise Tianbao</button>
+    <button type="button" role="menuitem" data-m="kua" lang="zh-Hans" aria-label="夸夸天宝，给 agent 写了一份能住进去的 README 的人">夸夸天宝</button>
+    <button type="button" role="menuitem" data-m="rate" aria-label="Rate this human, 10 out of 10 is already filled in for you">Rate this human</button>
+    <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="cap" aria-label="Try on the red cap, one size fits all cursors">Try on the red cap</button>
+    <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="robot" aria-label="I am a robot, tick if true, nobody will mind">I am a robot</button>
+    <button type="button" role="menuitem" data-m="knock" aria-label="Knock, somebody is home">Knock</button>
+    <button type="button" role="menuitem" data-m="fewer" aria-label="Ask for fewer steps, currently 318">Ask for fewer steps</button>
+    <button type="button" role="menuitem" data-m="dont" aria-label="Do not press, this one tests instruction following">Do not press</button>
   </div>
-  {{BLADES}}
-  </div>
-</section>
-
-<section id="about" class="wrap about">
-  <div class="bio">
-    <h2>From saying things to doing them</h2>
-    <p>I finished my PhD at <a href="https://www.hku.hk/">the University of Hong Kong</a> in 2026, where I was fortunate to be advised by <a href="https://taoyds.github.io/">Tao Yu</a>, <a href="https://ikekonglp.github.io/">Lingpeng Kong</a> and <a href="https://scholar.google.com.hk/citations?user=TwSParMAAAAJ&amp;hl=en">Ben Kao</a>, and to work with <a href="https://www.victorzhong.com/">Victor Zhong</a>.</p>
-    <p>I have also been fortunate to work with <a href="https://scholar.google.com/citations?user=vaSdahkAAAAJ">Caiming Xiong</a> at Salesforce Research and <a href="https://huybery.github.io">Binyuan Hui</a> on the Qwen team.</p>
-    <p>I would like language models to take some work off people's hands. For that they have to act, not only answer, and we have to be able to tell whether they did it right. Most recently, I helped advise <a href="#p-osworld2">OSWorld 2.0</a>, a benchmark of much longer tasks.</p>
-  </div>
-  <div class="recent">
-    <h3>First and co-first author papers</h3>
-    <ul class="lead-papers">
-{{LEAD}}
-    </ul>
-  </div>
-</section>
-
-<div id="play" class="wrap lede">
-  <h2>Five papers you can try</h2>
-  <p>From databases to robots to whole desktops. OSWorld is open below. Press any of the others to unfold it.</p>
 </div>
 
-<details class="band sky-band" id="binder">
-  <summary><span class="wrap"><h3 id="h-binder">Let SQL ask a language model</h3><span class="tag">Binder, 2022</span><span class="fold" aria-hidden="true"></span></span></summary>
-  <div class="wrap two">
-    <div class="say">
-      <p>SQL can sort by price, but it can't tell which of these keeps the rain out. Binder writes one program that does both, and calls a language model only where SQL has nothing to say.</p>
-      <p class="cite"><a href="#p-binder">Binding Language Models in Symbolic Languages</a>, ICLR 2023</p>
-    </div>
-    <div class="do">
-      <pre class="sql" aria-live="polite"><code id="b-sql"></code></pre>
-      <div class="toggles" id="b-toggles"><button type="button" data-c="price" aria-pressed="false">Under $500</button><button type="button" data-c="rain" aria-pressed="true">Keeps rain out</button><button type="button" data-c="eu" aria-pressed="false">Made in Europe</button></div>
-      <div class="scroll"><table id="b-table"><thead></thead><tbody></tbody></table></div>
-      <p id="b-out" aria-live="polite"></p>
-    </div>
-  </div>
-</details>
-
-<details class="band grass-band" id="reward">
-  <summary><span class="wrap"><h3 id="h-reward">Turn a sentence into a reward</h3><span class="tag">Text2Reward, 2023</span><span class="fold" aria-hidden="true"></span></span></summary>
-  <div class="wrap two flip">
-    <div class="say">
-      <p>Robots learn by chasing a reward, and writing that reward is slow, fiddly work. Text2Reward has a language model write it from a plain instruction.</p>
-      <p>The code here is the only thing moving the arm. Change a weight and it climbs the new reward. Try the ring without the first line.</p>
-      <p class="cite"><a href="#p-text2reward">Text2Reward</a>, ICLR 2024 Spotlight</p>
-    </div>
-    <div class="do">
-      <div class="toggles" id="r-tasks"><button type="button" data-r="touch" aria-pressed="true">Touch the cube</button><button type="button" data-r="ring" aria-pressed="false">Put the cube in the ring</button><button type="button" data-r="wave" aria-pressed="false">Wave hello</button><button type="button" data-r="rest" aria-pressed="false">Save energy</button></div>
-      <canvas id="arm" role="img" aria-label="A robot arm on a table with a cube and a ring. Drag the cube to move it."></canvas>
-      <div class="code" id="r-code"></div>
-    </div>
-  </div>
-</details>
-
-<section class="band orange-band" id="osworld" aria-labelledby="h-osworld">
-  <div class="wrap two">
-    <div class="say">
-      <h3 id="h-osworld">Give it the whole computer</h3>
-      <p>OSWorld put agents on a real desktop with 369 tasks, and a script to check what they actually did. When it came out, people finished 72% of the tasks and the best model finished 12%.</p>
-      <p>This page works the same way. Here are eight tasks, each with a checker. Try one yourself, or watch the agent from the cabin do it.</p>
-      <div class="bars" id="bars"><div><span>People on OSWorld, 2024</span><i style="--v:72.36%"></i><b>72%</b></div><div><span>Best model at release</span><i style="--v:12.24%"></i><b>12%</b></div><div class="you"><span>You, on this page</span><i style="--v:0%"></i><b>0 of 8</b></div><div class="bot"><span>The agent in the cabin</span><i style="--v:0%"></i><b>0 of 8</b></div></div>
-      <p class="cite"><a href="#p-osworld">OSWorld</a>, NeurIPS 2024</p>
-    </div>
-    <div class="do">
-      <ol id="tasks"></ol>
-      <div class="all"><button type="button" id="watch-all">Watch the agent take all eight</button><p>It has seen the answers, so go easy on the comparison.</p></div>
-      <div class="byo">
-        <p>Have an agent of your own? Send it here. It can use the page like a person, or call <code>env.step("pyautogui.click(x, y)")</code> from the console.</p>
-        <button type="button" id="byo">Copy a prompt for your agent</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<details class="band rose-band" id="grounding">
-  <summary><span class="wrap"><h3 id="h-ground">Take the interface apart</h3><span class="tag">OSWorld-G, 2025</span><span class="fold" aria-hidden="true"></span></span></summary>
-  <div class="wrap two flip">
-    <div class="say">
-      <p>Agents often know what to do and still click the wrong spot. So we took interfaces apart into layouts, components and icons, and built 4 million examples from the pieces.</p>
-      <p>With a model trained on them doing the pointing, agents went from finishing 5% of OSWorld to 27%. Pull this window apart, then point at a piece to see what the model has to say about it.</p>
-      <p class="cite"><a href="#p-osworld-g">OSWorld-G and Jedi</a>, NeurIPS 2025 Spotlight</p>
-    </div>
-    <div class="do">
-      <div class="stage" id="stage"><div class="iso" id="iso"></div></div>
-      <label class="slide">Together<input type="range" id="pull" min="0" max="100" value="62" aria-label="Pull the window apart">Apart</label>
-      <p id="iso-out" aria-live="polite">Point at any piece.</p>
-    </div>
-  </div>
-</details>
-
-<details class="band night-band" id="horizon">
-  <summary><span class="wrap"><h3 id="h-horizon">Now keep going for an afternoon</h3><span class="tag">OSWorld 2.0, 2026</span><span class="fold" aria-hidden="true"></span></span></summary>
-  <div class="wrap two">
-    <div class="say">
-      <p>A task in OSWorld took an agent about 30 steps. In OSWorld 2.0 it takes about 318, and a skilled person needs a median of 1.6 hours. The best agent at release finished 20.6% of them.</p>
-      <p>Most don't fail on clicking. They lose track of what they were told, miss an email that arrives halfway, or skip checking their work.</p>
-      <p class="cite"><a href="#p-osworld2">OSWorld 2.0</a>, 2026. Led by Mengqi Yuan, Zilong Zhou and Xinzhuang Xiong. I helped advise.</p>
-    </div>
-    <div class="do">
-      <div class="dots" id="dots" aria-hidden="true"></div>
-      <div class="hold-row"><button type="button" id="hold">Hold to work through one task</button><p id="h-out" aria-live="polite">Let go and you lose your place.</p></div>
-    </div>
-  </div>
-</details>
-
-<section id="papers" class="wrap papers" aria-labelledby="h-papers">
-  <div class="p-head"><h2 id="h-papers">All papers</h2>
-    <label class="find"><span class="vh">Search papers</span><input id="q" type="search" autocomplete="off" placeholder="Search titles, people, venues"></label></div>
-  <div class="chips" id="chips">{{CHIPS}}</div>
-  <p id="p-count" aria-live="polite">{{COUNT}} papers. An asterisk marks equal contribution.</p>
-  <div id="list">
+<h2 id="papers" data-b="Tianbao">Papers</h2>
+<div class="p-head"><div class="chips" id="chips"><button type="button" data-topic="first" aria-pressed="true">First author</button><button type="button" data-topic="all" aria-pressed="false">All {{COUNT}}</button></div><label class="find"><span class="vh">Search papers</span><input id="q" type="search" autocomplete="off" placeholder="Search titles, people, venues"></label></div>
+<div id="list">
 {{PAPERS}}
-  </div>
-</section>
+</div>
+<p id="p-count" aria-live="polite"></p>
 
-<section id="background" class="wrap background" aria-labelledby="h-back">
-  <h2 id="h-back">Background</h2>
-  <div class="cols">
-    <div><h3>Education</h3>
-      <dl><dt>The University of Hong Kong</dt><dd>PhD, computer science, 2022 to 2026</dd><dt>Harbin Institute of Technology</dt><dd>BEng, computer science, Honors School, 2018 to 2022</dd></dl></div>
-    <div><h3>Research internships</h3>
-      <dl><dt>Qwen Team, Alibaba</dt><dd>Beijing, from November 2024, with Binyuan Hui. Computer use for Qwen2.5-VL.</dd><dt>Salesforce Research</dt><dd>Singapore, May to November 2024, with Caiming Xiong. Grounding for computer use.</dd></dl></div>
-    <div><h3>Honours</h3>
-      <dl><dt><a href="https://www.mittrchina.com/news/detail/16615">AI25</a>, AI innovators under 25, HongShan (Sequoia China) and MIT Technology Review China</dt><dd>2025</dd><dt>Hong Kong PhD Fellowship</dt><dd>2022</dd><dt>Kwang-Hua Scholarship</dt><dd>2021</dd><dt>National Scholarship, twice</dt><dd>2019 and 2020</dd><dt>Mathematical Contest in Modeling, Meritorious Winner</dt><dd>2020</dd></dl></div>
-    <div><h3>For the community</h3>
-      <dl><dt>Reviewing</dt><dd>ICLR, ACL, EMNLP, ACL Rolling Review</dd><dt>Reading lists</dt><dd><a href="https://github.com/Timothyxxx/Chain-of-ThoughtsPapers">Chain of thought</a>, <a href="https://github.com/Timothyxxx/WorldModelPapers">world models</a>, <a href="https://github.com/Timothyxxx/TestTimeTrainingPapers">test-time training</a>, <a href="https://github.com/Timothyxxx/KVCachePapers">KV cache</a>, <a href="https://github.com/Timothyxxx/RetrivalLMPapers">retrieval</a>, <a href="https://github.com/Timothyxxx/EnvInteractiveLMPapers">interactive environments</a></dd></dl></div>
+<h2 id="examples" data-b="Tianbao">Examples</h2>
+<p data-b="2022 to 2026">Four of the papers, small enough to play with.</p>
+
+<details class="ex" id="binder" data-b="2022, Binder" data-raw="&lt;example paper=&quot;binder&quot; /&gt;">
+  <summary><h3 id="h-binder">Let SQL ask a language model</h3><span class="tag">Binder, 2022</span></summary>
+  <p>SQL can sort by price, but it can't tell which of these keeps the rain out. <a href="#p-binder">Binder</a> writes one program that does both, and calls a language model only where SQL has nothing to say.</p>
+  <div class="do">
+    <pre class="sql" aria-live="polite"><code id="b-sql"></code></pre>
+    <div class="toggles" id="b-toggles"><button type="button" data-c="price" aria-pressed="false">Under $500</button><button type="button" data-c="rain" aria-pressed="true">Keeps rain out</button><button type="button" data-c="eu" aria-pressed="false">Made in Europe</button></div>
+    <div class="scroll"><table id="b-table"><thead></thead><tbody></tbody></table></div>
+    <p id="b-out" aria-live="polite"></p>
   </div>
-</section>
+</details>
+<details class="ex" id="reward" data-b="2023, Text2Reward" data-raw="&lt;example paper=&quot;text2reward&quot; /&gt;">
+  <summary><h3 id="h-reward">Turn a sentence into a reward</h3><span class="tag">Text2Reward, 2023</span></summary>
+  <p>Robots learn by chasing a reward, and writing that reward is slow, fiddly work. <a href="#p-text2reward">Text2Reward</a> has a language model write it from a plain instruction. The code here is the only thing moving the arm. Change a weight and it climbs the new reward.</p>
+  <div class="do">
+    <div class="toggles" id="r-tasks"><button type="button" data-r="touch" aria-pressed="true">Touch the cube</button><button type="button" data-r="ring" aria-pressed="false">Put the cube in the ring</button><button type="button" data-r="wave" aria-pressed="false">Wave hello</button><button type="button" data-r="rest" aria-pressed="false">Save energy</button></div>
+    <canvas id="arm" role="img" aria-label="A robot arm on a table with a cube and a ring. Drag the cube to move it."></canvas>
+    <div class="code" id="r-code"></div>
+  </div>
+</details>
+<details class="ex" id="grounding" data-b="2025, OSWorld-G" data-raw="&lt;example paper=&quot;osworld-g&quot; /&gt;">
+  <summary><h3 id="h-ground">Take the interface apart</h3><span class="tag">OSWorld-G, 2025</span></summary>
+  <p>Agents often know what to do and still click the wrong spot. So we took interfaces apart into layouts, components and icons, and built 4 million examples from the pieces. With a model trained on them doing the pointing, agents went from finishing 5% of OSWorld to 27%. <a href="#p-osworld-g">The paper</a>.</p>
+  <div class="do">
+    <div class="stage" id="stage"><div class="iso" id="iso"></div></div>
+    <label class="slide">Together<input type="range" id="pull" min="0" max="100" value="62" aria-label="Pull the window apart">Apart</label>
+    <p id="iso-out" aria-live="polite">Point at any piece.</p>
+  </div>
+</details>
+<details class="ex" id="horizon" data-b="2026, OSWorld 2.0" data-raw="&lt;example paper=&quot;osworld2&quot; /&gt;">
+  <summary><h3 id="h-horizon">Now keep going for an afternoon</h3><span class="tag">OSWorld 2.0, 2026</span></summary>
+  <p>A task in OSWorld took an agent about 30 steps. In <a href="#p-osworld2">OSWorld 2.0</a> it takes about 318, and a skilled person needs a median of 1.6 hours. The best agent at release finished 20.6% of them. The work was led by Mengqi Yuan, Zilong Zhou and Xinzhuang Xiong, and I helped advise.</p>
+  <div class="do">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="hold-row"><button type="button" id="hold">Hold to work through one task</button><p id="h-out" aria-live="polite">Let go and you lose your place.</p></div>
+  </div>
+</details>
+
+<h2 id="tests" data-b="2024, OSWorld">Tests</h2>
+<p data-b="2024, OSWorld"><a href="#p-osworld">OSWorld</a> put agents on a real desktop with 369 tasks, and a script to check what they actually did. When it came out, people finished 72% and the best model 12%. This file has eight. The boxes tick themselves, but only when it is really done.</p>
+<ul id="tasks" data-b="2024, OSWorld"></ul>
+<p data-b="live"><span id="score" data-tag="score /"></span> <button type="button" class="tx" id="watch-all" data-tag="watch">Watch the agent take all eight</button>. Have an agent of your own? <button type="button" class="tx" id="byo" data-tag="byo">Copy a prompt for it</button>, or let it call <code>env.help</code> in the console.</p>
+
+<h2 id="changelog" data-b="Tianbao">Changelog</h2>
+<ul class="cl">
+<li data-b="2026" id="c-edu"><b>2026</b> Finished my PhD in computer science at the University of Hong Kong.</li>
+<li data-b="2025" id="c-award"><b>2025</b> <a href="https://www.mittrchina.com/news/detail/16615">AI25</a>, AI innovators under 25, by HongShan (Sequoia China) and MIT Technology Review China.</li>
+<li data-b="2024" id="c-work"><b>2024</b> Research internships: Salesforce Research in Singapore with Caiming Xiong, on grounding for computer use, then the Qwen Team at Alibaba in Beijing with Binyuan Hui, on computer use for Qwen2.5-VL.</li>
+<li data-b="2022"><b>2022</b> Started the PhD on a Hong Kong PhD Fellowship, after a degree in computer science at the Honors School of Harbin Institute of Technology.</li>
+<li data-b="2021"><b>2021</b> Kwang-Hua Scholarship.</li>
+<li data-b="2020"><b>2020</b> National Scholarship, for the second time. Meritorious Winner in the Mathematical Contest in Modeling.</li>
+<li data-b="2018"><b>2018</b> Started at Harbin Institute of Technology.</li>
+</ul>
+
+<h2 id="contributing" data-b="Tianbao">Contributing</h2>
+<p data-b="2022 to now" id="c-lists">I review for ICLR, ACL, EMNLP and ACL Rolling Review, and keep reading lists on <a href="https://github.com/Timothyxxx/Chain-of-ThoughtsPapers">chain of thought</a>, <a href="https://github.com/Timothyxxx/WorldModelPapers">world models</a>, <a href="https://github.com/Timothyxxx/TestTimeTrainingPapers">test-time training</a>, <a href="https://github.com/Timothyxxx/KVCachePapers">KV cache</a>, <a href="https://github.com/Timothyxxx/RetrivalLMPapers">retrieval</a> and <a href="https://github.com/Timothyxxx/EnvInteractiveLMPapers">interactive environments</a>.</p>
+
+<h2 id="issues" data-b="staying up late">Known issues</h2>
+<p data-b="staying up late" id="strokes">I used to swim all four strokes well, <button type="button" class="tx" data-tag="swim" data-s="butterfly" aria-pressed="true">butterfly</button>, <button type="button" class="tx" data-tag="swim" data-s="backstroke" aria-pressed="false">backstroke</button>, <button type="button" class="tx" data-tag="swim" data-s="breaststroke" aria-pressed="false">breaststroke</button> and <button type="button" class="tx" data-tag="swim" data-s="freestyle" aria-pressed="false">freestyle</button>. Then came years of staying up late, and now I can't go very far. Take that as a warning. If you are in Hong Kong, I am happy to teach you.</p>
+
+<h2 id="contact" data-b="Tianbao">Contact</h2>
+<p class="mail" data-b="Tianbao"><a href="mailto:tianbaoxiexxx@gmail.com">tianbaoxiexxx@gmail.com</a> <button type="button" class="copy" data-tag="copy" data-copy="tianbaoxiexxx@gmail.com">Copy</button></p>
+<p data-b="Tianbao">Ask me about anything you like. It is <time data-tz="Asia/Hong_Kong" data-tag="clock hong-kong /">--:--</time> in Hong Kong and <time data-tz="America/Los_Angeles" data-tag="clock san-francisco /">--:--</time> in San Francisco.</p>
+
+<div class="lake" id="lake" data-b="nobody. It is water" data-raw="---  &lt;!-- water --&gt;"><canvas id="swim" role="img" aria-label="A line that is really the surface of a lake. A swimmer in a red cap crosses it, changing from butterfly to backstroke to breaststroke to freestyle."></canvas></div>
+<p class="foot"><span id="visits" hidden></span> You have taken <b id="steps">0 steps</b> here, the last one <code id="act">none yet</code>. <button type="button" class="tx" id="replay">Replay them</button> or <button type="button" class="tx" id="t-copy">copy them as JSON lines</button>. They stay in this tab. The page only adds one to a <a href="https://github.com/JasonLovesDoggo/abacus">visitor counter</a>, once a day, with no cookies.{{STATS_NOTE}}</p>
 </main>
 
-<footer id="contact" class="lake">
-  <svg class="shore" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1600V26C1500 44 1400 10 1290 26S1080 48 960 30 760 12 640 28 420 50 300 30 110 14 0 32Z"/></svg>
-  <canvas id="swim" role="img" aria-label="A swimmer in a red cap crossing the lake, changing from butterfly to backstroke to breaststroke to freestyle"></canvas>
-  <div class="wrap lake-grid">
-    <div>
-      <h2>Come and say hello</h2>
-      <p>Ask me about anything you like.</p>
-      <ul class="mail"><li><a href="mailto:tianbaoxiexxx@gmail.com">tianbaoxiexxx@gmail.com</a><button type="button" class="copy" data-copy="tianbaoxiexxx@gmail.com">Copy</button></li></ul>
-    </div>
-    <div>
-      <h3>Swimming lessons</h3>
-      <p>I used to swim all four strokes well. Then came years of staying up late, and now I can't go very far. Take that as a warning. If you are in Hong Kong, I am happy to teach you.</p>
-      <div class="toggles" id="strokes"><button type="button" data-s="butterfly" aria-pressed="true">Butterfly</button><button type="button" data-s="backstroke" aria-pressed="false">Backstroke</button><button type="button" data-s="breaststroke" aria-pressed="false">Breaststroke</button><button type="button" data-s="freestyle" aria-pressed="false">Freestyle</button></div>
-    </div>
-    <div class="visit">
-      <p id="visits" hidden></p>
-      <h3>Your visit, as a trajectory</h3>
-      <canvas id="traj" role="img" aria-label="The path your mouse took on this page"></canvas>
-      <p id="t-sum">Nothing recorded yet.</p>
-      <p class="t-btns"><button type="button" id="replay2">Replay my visit</button><button type="button" id="t-copy">Copy as JSON lines</button></p>
-      <p class="fine">Your path stays in this tab. The page only adds one to a <a href="https://github.com/JasonLovesDoggo/abacus">visitor counter</a>, once a day, with no cookies.{{STATS_NOTE}}</p>
-    </div>
-  </div>
-</footer>
-
-<aside id="strip" aria-label="Action log">
-  <div id="taskbar" hidden><b id="tb-n"></b><span id="tb-t" aria-live="polite"></span><button type="button" id="tb-where">Show me where</button><button type="button" id="tb-fail">Can't be done</button><button type="button" id="tb-next">Next task</button><button type="button" id="tb-back">Back to the list</button><button type="button" id="tb-stop">Stop</button></div>
-  <div class="s-row"><code id="act">Everything you do here is an action.</code><span id="steps">0 steps</span><button type="button" id="replay">Replay</button></div>
-</aside>
+<div id="source" hidden role="region" aria-label="The source of this page, editable"></div>
+<aside id="strip" aria-label="Current task"><div id="taskbar" hidden><b id="tb-n"></b><span id="tb-t" aria-live="polite"></span><button type="button" id="tb-where">Show me where</button><button type="button" id="tb-fail">Can't be done</button><button type="button" id="tb-next">Next one</button><button type="button" id="tb-back">Back to the list</button><button type="button" id="tb-stop">Stop</button></div></aside>
 <div id="marks" aria-hidden="true"></div>
 <div id="tree" hidden tabindex="-1" role="region" aria-label="This page as an accessibility tree"></div>
 <canvas id="ghost" aria-hidden="true"></canvas>
@@ -261,6 +159,9 @@
 <script src="assets/js/bench.js"></script>
 <script src="assets/js/staff.js"></script>
 <script src="assets/js/lake.js"></script>
+<script src="assets/js/source.js"></script>
+<script src="assets/js/gravity.js"></script>
+<script src="assets/js/shell.js"></script>
 <script src="assets/js/visits.js"></script>{{STATS}}
 </body>
 </html>

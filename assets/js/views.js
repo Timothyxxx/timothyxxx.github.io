@@ -5,8 +5,8 @@
   const PAL = [['#e95420', '#2c001e'], ['#0e6fae', '#fff'], ['#8a1c6b', '#fff'], ['#2f7d32', '#fff'], ['#ffd24a', '#2c001e']];
   let marks = [], queued = false, typed = '', tt = 0;
   // Marks are drawn on what a screenshot shows, so the staff entrance only gets them once it is visible.
-  const seen = el => { const st = el.closest('.staff'); if (st && !st.matches(':hover,:focus-within,.seen')) return false; const r = el.getBoundingClientRect(); return r.width > 3 && r.height > 3 && (r.bottom > 56 || el.closest('.bar')) && r.top < innerHeight - 42 && r.right > 0 && r.left < innerWidth && (el.checkVisibility ? el.checkVisibility() : true); };
-  function interactive() { return $$(SEL).filter(e => !e.closest('#strip,#tree,.skip') && !e.disabled); }
+  const seen = el => { const st = el.closest('.staff'); if (st && !st.matches(':hover,:focus-within,.seen')) return false; const r = el.getBoundingClientRect(); return r.width > 3 && r.height > 3 && r.bottom > 10 && r.top < innerHeight - 4 && r.right > 0 && r.left < innerWidth && (el.checkVisibility ? el.checkVisibility() : true); };
+  function interactive() { return $$(SEL).filter(e => !e.closest('#strip,#tree,#source,.skip') && !e.disabled); }
   function draw() {
     queued = false; if (root.dataset.view !== 'marks') return;
     marks = interactive().filter(seen);
@@ -21,7 +21,7 @@
     const out = [];
     (function walk(el, d) {
       for (const e of el.children) {
-        if (e.matches('script,style,svg,.skip,#strip,#tree,#marks,#ghost,#agent,#toast,.dots,.stars,.cloud') || !(e.checkVisibility ? e.checkVisibility() : e.offsetParent)) continue;
+        if (e.matches('script,style,svg,.skip,#strip,#tree,#source,#marks,#ghost,#agent,#toast,.dots,.st') || !(e.checkVisibility ? e.checkVisibility() : e.offsetParent)) continue;
         const role = e.id === 'shot' ? 'image' : e.type === 'range' ? 'slider' : ARIA[e.getAttribute('role')] || ROLE[e.tagName], r = e.getBoundingClientRect();
         if (role) {
           const box = /^menu$|section|landmark|document|navigation|article|form|list$|table|image/.test(role), own = box ? (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') && nameOf(document.getElementById(e.getAttribute('aria-labelledby')))) || '') : nameOf(e, /menu/.test(role) ? 120 : 70);

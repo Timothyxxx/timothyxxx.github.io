@@ -11,7 +11,7 @@
   }
   let people = 0, robots = 0, mine = false; const n = x => x.toLocaleString('en-US');
   function show() {
-    if (!people) return; out.hidden = false;
+    if (!people) return; out.hidden = false; const b = $('#bd-visits'); b.hidden = false; $('b', b).textContent = n(people);
     out.textContent = (mine ? `You are visitor number ${n(people)}.` : `${n(people)} ${people === 1 ? 'visitor' : 'visitors'} so far.`) + (robots ? `${mine ? ' So far, ' : ' '}${n(robots)} ${mine ? '' : 'of them '}${robots === 1 ? 'says it is a robot' : 'say they are robots'}.` : '');
   }
   async function robot() { if (seen('robots')) return; mark('robots'); robots = await call('hit', 'robots'); show(); }

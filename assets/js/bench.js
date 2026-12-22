@@ -18,11 +18,12 @@
   function draw() {
     list.innerHTML = tasks.map(t => {
       const on = cur === t, you = passed.you.has(t.id);
-      return `<li class="${you ? 'done' : ''}${on ? ' on' : ''}"><span class="box"></span><span>${esc(t.say)}${passed.agent.has(t.id) ? HAT : ''}</span><span class="btns">${on
-        ? `<button type="button" data-stop aria-label="Stop: ${esc(t.say)}">Stop</button>`
-        : `<button type="button" data-t="${t.id}" aria-label="${you ? 'Try again' : 'Try it'}: ${esc(t.say)}">${you ? 'Again' : 'Try it'}</button><button type="button" data-w="${t.id}" aria-label="Watch the agent: ${esc(t.say)}">Watch</button>`}</span></li>`;
+      return `<li class="${you ? 'done' : ''}${on ? ' on' : ''}"><button type="button" class="box" role="checkbox" aria-checked="${you}" data-t="${t.id}" aria-label="${you ? 'Passed, try again' : 'Try it'}: ${esc(t.say)}"></button><span>${esc(t.say)}${passed.agent.has(t.id) ? HAT : ''}</span>${on
+        ? `<button type="button" class="w" data-stop aria-label="Stop: ${esc(t.say)}">stop</button>` : `<button type="button" class="w" data-w="${t.id}" aria-label="Watch the agent: ${esc(t.say)}">watch</button>`}</li>`;
     }).join('');
-    for (const [k, c] of [['you', 'you'], ['agent', 'bot']]) { const n = passed[k].size, y = $('#bars .' + c); $('i', y).style.setProperty('--v', n / tasks.length * 100 + '%'); $('b', y).textContent = `${n} of ${tasks.length}${k === 'you' && root.classList.contains('capped') ? ', in a red cap' : ''}`; }
+    const y = passed.you.size, a = passed.agent.size, N = tasks.length, bd = $('#bd-tests');
+    $('#score').innerHTML = `You are at <b class="n-you">${y} of ${N}</b>${root.classList.contains('capped') ? ', in a red cap' : ''}, the agent at <b class="n-bot">${a} of ${N}</b>.`;
+    $('b', bd).textContent = `${y} of ${N}`; bd.classList.toggle('won', y === N);
     all.textContent = touring ? 'Stop the agent' : 'Watch the agent take all eight';
   }
   // The bar shows only the buttons that make sense right now.
@@ -39,6 +40,7 @@
   }
   function start(id, by = 'you') {
     const t = tasks.find(x => x.id === id); if (!t) throw new Error('No task called ' + id); if (cur) end();
+    if (Site.sunless) return Site.toast('There is no sun. Put it back in Code first, or reload the page.'); if (root.dataset.view !== 'page') Site.views.show('page');
     saidFail = false; who = by; t.setup(); cur = t; draw();
     const n = tasks.indexOf(t) + 1; by === 'agent' ? show(`Agent, task ${n}`, t.say, ['fail', 'stop']) : show(`Your task`, t.say, ['where', 'fail', 'stop']);
     Site.logAction(`env.reset("${id}")`, t.say, by === 'agent' ? 'agent' : undefined);
@@ -48,8 +50,8 @@
 
   /* How the agent does each task: with the same mouse, on the same buttons. */
   const SOLVE = {
-    night: async h => { await h.think('The sun is a button.'); await h.click($('#sun')); },
-    email: async h => { await h.think('His address is by the lake.'); await h.click($('.mail .copy')); },
+    night: async h => { await h.think('One of these full stops is the sun.'); await h.click($('#sun')); },
+    email: async h => { await h.think('His address is near the end.'); await h.click($('.mail .copy')); },
     query: async h => { await h.think('Two filters should leave one row.'); await h.click($('[data-c=rain]')); await h.click($('[data-c=eu]')); await h.click($('[data-c=price]')); },
     ring: async h => { await h.think('Set the reward, then wait.'); await h.click($('[data-r=ring]')); for (let i = 0; i < 40 && !S.armInRing; i++) { if (i === 2) h.act('WAIT', 'the arm is thinking'); await h.wait(250); } },
     cap: async h => {
@@ -62,7 +64,7 @@
     },
     coauthor: async h => { await h.think('The search box takes names.'); await h.type($('#q'), 'Victor Zhong'); },
     entry: async h => { await h.type($('#q'), 'ICLR 2023'); await h.click($('#p-binder h4 button')); },
-    fax: async h => { await h.think('Looking for a fax number.'); await h.hover($('.mail li')); await h.think('An email address, but no fax. It is 2026.'); await h.tap($('#tb-fail')); }
+    fax: async h => { await h.think('Looking for a fax number.'); await h.hover($('.mail')); await h.think('An email address, but no fax. It is 2026.'); await h.tap($('#tb-fail')); }
   };
   async function watch(id) {
     start(id, 'agent'); await Site.sleep(500);
@@ -71,10 +73,10 @@
     if (cur) end(); return passed.agent.has(id);
   }
   async function tour() {
-    if (touring) { touring = false; return; } const theme = root.dataset.theme, shut = $$('details.band:not([open])'); touring = true; draw();
+    if (touring) { touring = false; return; } const theme = root.dataset.theme, shut = $$('details.ex:not([open])'); touring = true; draw();
     for (const t of tasks) { if (!touring || !await watch(t.id)) break; await Site.sleep(1100); }
-    const full = touring && passed.agent.size === tasks.length; touring = false; Site.setTheme(theme); Site.paperList.reset(); if (full) shut.forEach(d => { d.open = false; }); draw();
-    if (full) { show('Done', 'The agent got all eight. Then again, it has seen the answers.', ['back', 'stop'], 'won'); go($('#bars')); Site.agent.home(); }
+    const full = touring && passed.agent.size === tasks.length; touring = false; if (cur && who === 'you') return draw(); Site.setTheme(theme); Site.paperList.reset(); if (full) shut.forEach(d => { d.open = false; }); draw();
+    if (full) { show('Done', 'The agent got all eight. Then again, it has seen the answers.', ['back', 'stop'], 'won'); go($('#score')); Site.agent.home(); }
   }
   list.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -111,6 +113,6 @@
     score: () => passed.you.size + '/' + tasks.length,
     help: 'env.tasks, env.reset(id), env.observe(), env.step(action), env.evaluate(), env.score(). Coordinates are CSS pixels in the viewport.'
   };
-  $('#byo').addEventListener('click', () => Site.copy(`Open https://timothyxxx.github.io/#osworld in a browser you control. The orange section lists eight tasks, each with an automatic checker. For each task, press "Try it", do it on the page with the mouse and keyboard, and watch for the message that the checker passed. If you are sure a task is impossible, press "Can't be done" in the bar at the bottom. When you finish, report your score out of eight, how many actions you took, and which task was hardest.`, 'Prompt copied. Paste it to your agent.'));
+  $('#byo').addEventListener('click', () => Site.copy(`Open https://timothyxxx.github.io/#tests in a browser you control. The Tests section lists eight tasks, each with an automatic checker. For each task, press its checkbox to start, do it on the page with the mouse and keyboard, and watch for the message that the checker passed. If you are sure a task is impossible, press "Can't be done" in the bar at the bottom. When you finish, report your score out of eight, how many actions you took, and which task was hardest.`, 'Prompt copied. Paste it to your agent.'));
   console.log('%cHello, agent.', 'font:700 20px sans-serif;color:#e95420', '\n' + env.help);
 })();

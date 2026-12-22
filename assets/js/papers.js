@@ -5,18 +5,18 @@
   const rows = $$('.paper', list), by = Object.fromEntries(papers.map(p => [p.id, p]));
   const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f*]/g, '');
   const hay = Object.fromEntries(papers.map(p => [p.id, norm([p.title, p.short || '', p.authors, p.venue, p.year, p.topics.join(' '), p.tldr].join(' | '))]));
-  let topic = 'all';
+  let topic = 'first';
 
   function apply() {
-    const words = norm(q.value).split(/\s+/).filter(Boolean), vis = [];
+    const words = norm(q.value).split(/\s+/).filter(Boolean), vis = [], only = words.length ? 'all' : topic;   // a search looks at every paper
     rows.forEach(r => {
-      const h = hay[r.dataset.id], ok = (topic === 'all' || r.dataset.topics.split(' ').includes(topic)) && words.every(w => h.includes(w));
-      r.hidden = !ok; r.style.display = ok ? '' : 'none'; r.classList.remove('lead-row');
+      const h = hay[r.dataset.id], ok = (only === 'all' || r.dataset.topics.split(' ').includes(only)) && words.every(w => h.includes(w));
+      r.hidden = !ok; r.style.display = ok ? '' : 'none';
       if (ok) vis.push(r.dataset.id);
     });
-    $$('.year', list).forEach(y => { const f = $$('.paper', y).filter(r => !r.hidden); y.style.display = f.length ? '' : 'none'; if (f[0]) f[0].classList.add('lead-row'); });
+    $$('.year', list).forEach(y => { y.style.display = $$('.paper', y).some(r => !r.hidden) ? '' : 'none'; });
     state.visible = vis; state.filter = q.value;
-    count.textContent = vis.length === papers.length ? `${papers.length} papers. An asterisk marks equal contribution.`
+    count.textContent = !words.length ? (topic === 'first' ? `${vis.length} papers as first or co-first author, out of ${papers.length}.` : `${papers.length} papers. In the author lists, an asterisk marks equal contribution.`)
       : vis.length ? `${vis.length} of ${papers.length} papers.` : 'No paper matches. Try a co-author, a venue or a year.';
     Site.emit('papers');
   }
@@ -43,11 +43,11 @@
   // Links from the demos land on an opened, briefly highlighted entry.
   function land() {
     const id = location.hash.replace(/^#p-/, ''); if (!by[id] || location.hash === '#' + id) return;
-    if (q.value || topic !== 'all') { q.value = ''; setTopic('all'); }
+    if (q.value || !state.visible.includes(id)) { q.value = ''; setTopic(rows.find(r => r.dataset.id === id).dataset.topics.split(' ').includes('first') ? 'first' : 'all'); }
     toggle(id, true); const r = $('#p-' + id); r.scrollIntoView({ block: 'center' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
   }
   addEventListener('hashchange', land);
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#p-"]'); if (a && a.hash === location.hash) land(); });
-  Site.paperList = { apply, toggle, setTopic, hay, norm, by, reset() { q.value = ''; rows.forEach(r => toggle(r.dataset.id, false)); setTopic('all'); } };
+  Site.paperList = { apply, toggle, setTopic, hay, norm, by, reset() { q.value = ''; rows.forEach(r => toggle(r.dataset.id, false)); setTopic('first'); } };
   apply(); if (location.hash) land();
 })();
