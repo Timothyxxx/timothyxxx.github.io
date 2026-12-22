@@ -44,8 +44,11 @@
   const idOf = ([name, a = {}]) => ({ show: a.what, set_sky: a.mode, swim: a.stroke, see_page_as: a.view, say: 'small_talk' })[name] || name;
 
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });
+  // What each thing is called when it is offered as a choice.
+  const SAY = { copy_email: ['Copy his email address', '复制他的邮箱'], advisors: ['See who advised his PhD', '看他的导师'], internships: ['See where he has worked', '看他在哪工作过'], education: ['See where he studied', '看他在哪读书'], awards: ['See his awards', '看他的奖项'], friend: ['Find out who is in the photo with him', '看照片里另一位是谁'], about: ['Read who he is', '看他是做什么的'], night: ['Turn off the sun', '把太阳关掉'], day: ['Bring back the sun', '让太阳回来'], point_at_photo: ['Point at the red cap', '指出红帽子'], move_cube: ['Put the cube in the ring', '把方块放进圈里'], butterfly: ['Swim butterfly', '游蝶泳'], backstroke: ['Swim backstroke', '游仰泳'], breaststroke: ['Swim breaststroke', '游蛙泳'], freestyle: ['Swim freestyle', '游自由泳'], praise: ['Say something nice about him', '夸夸他'], links: ['Find his other pages', '找他的其他主页'], reading_lists: ['See his reading lists', '看他的阅读清单'], tasks: ['Show me the eight tests', '看看那八道题'], cv: ['Ask for his CV', '要他的简历'] };
+  /* A word straight out of a paper says a lot, so that hint counts for more. */
   function rank(scores, hint) {   // turns the model's scores into percentages, best first
-    const s = scores.map((x, i) => x + (PRIOR[K[i]] || 0) + (K[i] !== hint ? 0 : hint === 'find_papers' ? HINT + 4 : HINT))   // a word straight out of a paper says a lot, m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
+    const s = scores.map((x, i) => x + (PRIOR[K[i]] || 0) + (K[i] !== hint ? 0 : hint === 'find_papers' ? HINT + 4 : HINT)), m = Math.max(...s), e = s.map(x => Math.exp(x - m)), z = e.reduce((a, b) => a + b);
     return e.map((x, i) => [K[i], x / z]).sort((a, b) => b[1] - a[1]);
   }
   const callOf = (id, q) => { const [name, args] = O[id][0]; return [name, args || (name === 'find_papers' ? { query: q } : {})]; };
@@ -59,7 +62,7 @@
       // Small talk is fine. Facts about a real person from a model this small are not.
       if (t && !/\b(he|his|him|tianbao|xie|born|papers?)\b|他|天宝/i.test(t)) call[1] = { text: t };
     }
-    return { call, top, ms: r.ms, want: top.filter(([k]) => !/^(small_talk|give_up|help|marks|tree)$/.test(k)).map(([k, p]) => [O[k][1], callOf(k, q), k, p]) };
+    return { call, top, ms: r.ms, want: top.filter(([k]) => !/^(small_talk|give_up|help|marks|tree)$/.test(k)).filter(([k]) => SAY[k]).map(([k, p]) => [SAY[k], callOf(k, q), k, p]) };
   }
   /* The same trick for papers: whose summary makes these words likeliest? Needs a graphics card to be quick. */
   /* `lex` is how well the words themselves match. Neither alone is good. The sum is. */

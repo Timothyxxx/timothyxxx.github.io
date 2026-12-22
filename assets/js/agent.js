@@ -237,7 +237,7 @@
           say(r.top.slice(0, 3).filter((x, i) => !i || x[1] >= .01).map(([k, p]) => `${k} ${Math.round(p * 100)}%`).join(', ') + `. ${(r.ms / 1000).toFixed(1)} s.`, 'soft');
           if (r.top[0][1] < .5 && !Site.brain.hintOf(step)) {
             const t = topicOf(step), opts = []; if (t) opts.push([L(`Search his papers for “${t}”`, `在论文里找“${t}”`), () => ACTIONS.find_papers({ query: t })]);
-            for (const [want, c, k] of r.want) if (opts.length < 3 && k !== 'find_papers') opts.push([want[0].toUpperCase() + want.slice(1), () => ACTIONS[c[0]](c[1], step)]);
+            for (const [want, c, k] of r.want) if (opts.length < 3 && k !== 'find_papers') opts.push([L(...want), () => ACTIONS[c[0]](c[1], step)]);
             done(L("I'm not sure. Which one do you want? A number will do.", '我拿不准，你想要哪个？回我数字就行。')); return offer(opts);
           }
           call = r.call;
