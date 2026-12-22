@@ -3,8 +3,8 @@
 (function () {
   const { $, $$, root } = Site, doc = $('#doc'), box = $('#source'), keep = new Map();
   let rows = [], edits = 0;
-  const conf = { sky: () => root.dataset.theme === 'dark' ? 'night' : 'day', stroke: () => $('#strokes [aria-pressed=true]')?.dataset.s || 'butterfly', cap: () => root.classList.contains('capped') ? 'on' : 'off', gravity: () => Site.gravity && Site.gravity.on ? 'on' : 'off' };
-  const HINT = { sky: 'day, night', stroke: 'butterfly, backstroke, breaststroke, freestyle', cap: 'on, off', gravity: 'off, on' };
+  const conf = { sky: () => root.dataset.theme === 'dark' ? 'night' : 'day', stroke: () => $('#strokes [aria-pressed=true]')?.dataset.s || 'butterfly', cursor: () => root.classList.contains('capped') ? 'agent' : 'plain', gravity: () => Site.gravity && Site.gravity.on ? 'on' : 'off' };
+  const HINT = { sky: 'day, night', stroke: 'butterfly, backstroke, breaststroke, freestyle', cursor: 'plain, agent', gravity: 'off, on' };
 
   /* ---- page to markdown ---- */
   function inline(el) {
@@ -65,7 +65,7 @@
     const r = e.target._row; if (!r) return; size(r.t);
     if (r.kind === 'conf') {
       const m = r.t.value.match(/^\s*(\w+)\s*:\s*(\w+)/); if (!m || m[1] !== r.key) return; const v = m[2]; if (!HINT[r.key].split(', ').includes(v) || conf[r.key]() === v) return;
-      if (r.key === 'sky') Site.setTheme(v === 'night' ? 'dark' : 'light'); if (r.key === 'stroke') $(`#strokes [data-s=${v}]`)?.click(); if (r.key === 'cap') $('#staff [data-m=cap]').click(); if (r.key === 'gravity') Site.gravity[v === 'on' ? 'start' : 'stop']();
+      if (r.key === 'sky') Site.setTheme(v === 'night' ? 'dark' : 'light'); if (r.key === 'stroke') $(`#strokes [data-s=${v}]`)?.click(); if (r.key === 'cursor') $('#staff [data-m=cap]').click(); if (r.key === 'gravity') Site.gravity[v === 'on' ? 'start' : 'stop']();
       return r.d.classList.add('mod');
     }
     if (!r.el) return; build(r.el, r.t.value.replace(/^\s*(#+|-)\s+/, '')); edited(r); sunCheck();

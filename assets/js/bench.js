@@ -14,15 +14,15 @@
   ];
   const list = $('#tasks'), bar = $('#taskbar'), all = $('#watch-all'), passed = { you: new Set(), agent: new Set() };
   let cur = null, who = 'you', poll = 0, saidFail = false, touring = false;
-  const HAT = '<svg class="hatmark" viewBox="0 0 34 16" role="img" aria-label="The agent has passed this one"><path d="M3.500 14C2 5 9 .5 15.500 2.500c5 1.500 7.500 6 7 10.500l-19 1z" fill="#d3172f" stroke="currentColor" stroke-width="2"/><path d="M21.500 12.500c5-.8 9.500 0 11.500 2.500-3.500 1.300-8 1.300-12 .4z" fill="#d3172f" stroke="currentColor" stroke-width="2"/></svg>';
+  const FACE = '<svg class="facemark" viewBox="0 0 20 20" role="img" aria-label="The agent has passed this one"><circle cx="10" cy="10" r="10" fill="#e95420"/><path d="M7 7.500v5M13 7.500v5" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>';
   function draw() {
     list.innerHTML = tasks.map(t => {
       const on = cur === t, you = passed.you.has(t.id);
-      return `<li class="${you ? 'done' : ''}${on ? ' on' : ''}"><button type="button" class="box" role="checkbox" aria-checked="${you}" data-t="${t.id}" aria-label="${you ? 'Passed, try again' : 'Try it'}: ${esc(t.say)}"></button><span>${esc(t.say)}${passed.agent.has(t.id) ? HAT : ''}</span>${on
+      return `<li class="${you ? 'done' : ''}${on ? ' on' : ''}"><button type="button" class="box" role="checkbox" aria-checked="${you}" data-t="${t.id}" aria-label="${you ? 'Passed, try again' : 'Try it'}: ${esc(t.say)}"></button><span>${esc(t.say)}${passed.agent.has(t.id) ? FACE : ''}</span>${on
         ? `<button type="button" class="w" data-stop aria-label="Stop: ${esc(t.say)}">stop</button>` : `<button type="button" class="w" data-w="${t.id}" aria-label="Watch the agent: ${esc(t.say)}">watch</button>`}</li>`;
     }).join('');
     const y = passed.you.size, a = passed.agent.size, N = tasks.length, bd = $('#bd-tests');
-    $('#score').innerHTML = `You are at <b class="n-you">${y} of ${N}</b>${root.classList.contains('capped') ? ', in a red cap' : ''}, the agent at <b class="n-bot">${a} of ${N}</b>.`;
+    $('#score').innerHTML = `You are at <b class="n-you">${y} of ${N}</b>${root.classList.contains('capped') ? ', with a borrowed cursor' : ''}, the agent at <b class="n-bot">${a} of ${N}</b>.`;
     $('b', bd).textContent = `${y} of ${N}`; bd.classList.toggle('won', y === N);
     all.textContent = touring ? 'Stop the agent' : 'Watch the agent take all eight';
   }
@@ -56,7 +56,7 @@
     ring: async h => { await h.think('Set the reward, then wait.'); await h.click($('[data-r=ring]')); for (let i = 0; i < 40 && !S.armInRing; i++) { if (i === 2) h.act('WAIT', 'the arm is thinking'); await h.wait(250); } },
     cap: async h => {
       const P = Site.pointing, b = [317, 396, 376, 427], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, g = () => Math.random() + Math.random() + Math.random() - 1.5;
-      await h.view(P.el, .3); await h.think('I know that cap.');
+      await h.view(P.el, .3); await h.think('Red, and on the left.');
       for (const shake of [34, 20, 8, 3]) {
         P.set(0); const r = P.el.getBoundingClientRect(), px = cx + g() * shake, py = cy + g() * shake, x = r.left + px / 1225 * r.width, y = r.top + py / 908 * r.height;
         await h.move(x, y, 20); await h.press(); h.act(`pyautogui.click(${Math.round(x)}, ${Math.round(y)})`, 'the red cap'); P.at(px, py, 'The agent'); if (S.shot.err <= 12) return; await h.wait(900); await h.think('Missed. Again.');

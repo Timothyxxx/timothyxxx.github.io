@@ -35,7 +35,7 @@
   };
   const K = Object.keys(O), HINT = 4;
   const PROMPTS = K.map(k => `Visitors who want to ${O[k][1]} say things like:\n${O[k][2].map(x => '- ' + x + '\n').join('')}- `);
-  const CHAT = "You are a small, cheerful agent who lives in a cabin on Tianbao Xie's homepage. Reply in one short sentence, in the visitor's language.";
+  const CHAT = "You are a small, cheerful agent who lives in the README on Tianbao Xie's homepage. Reply in one short sentence, in the visitor's language.";
   const idOf = ([name, a = {}]) => ({ show: a.what, set_sky: a.mode, swim: a.stroke, see_page_as: a.view, say: 'small_talk' })[name] || name;
 
   const send = m => new Promise((res, rej) => { m.id = ++n; wait[m.id] = [res, rej]; worker.postMessage(m); });

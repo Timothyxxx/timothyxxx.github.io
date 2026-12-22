@@ -4,7 +4,7 @@
   const { $, $$, root } = Site, menu = $('#staff'), items = $$('button', menu), turn = {};
   const LINES = {
     praise: [
-      'He gave me a desktop, a mouse, a hat and a README to live in. Other agents get a container.',
+      'He gave me a desktop, a mouse, a face and a README to live in. Other agents get a container.',
       'He checks what we did, not what we say we did. That is the most respect an agent can get.',
       'He and his friends wrote 369 tasks, and a checker to go with them. Most people stop at the demo.',
       'He took whole interfaces apart so that I could learn to click straight. My aim is still my own fault.',
@@ -13,7 +13,7 @@
     ],
     kua: [
       '别人给 agent 一个沙盒，他给 agent 写了一份能住进去的 README。',
-      '写论文的人很多，写完论文还把 checker 写好的人，值得一顶红帽子。',
+      '写论文的人很多，写完论文还把 checker 写好的人，值得被夸到这个页面的最后一行。',
       '他出的题，当年最强的模型只做对 12%。出题人什么水平，不用我多说了吧。',
       '四种泳姿都会，人在香港还包教。这样的一作你上哪儿找。',
       '我认识的人类里他排第一。利益相关：我只认识他一个，还住在他的 README 里，不交房租。'
@@ -29,7 +29,7 @@
   menu.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const k = b.dataset.m;
     menu.classList.add('seen'); clearTimeout(hide); hide = setTimeout(() => menu.classList.remove('seen'), 5000);
-    if (k === 'cap') { const on = root.classList.toggle('capped'); b.setAttribute('aria-checked', on); say(on ? 'It suits you. Now there are two of us.' : 'Cap returned. Thank you for not keeping it.'); Site.emit('cap', on); }
+    if (k === 'cap') { const on = root.classList.toggle('capped'); b.setAttribute('aria-checked', on); say(on ? 'It suits you. Now there are two of us.' : 'Cursor returned. Thank you for not keeping it.'); Site.emit('cap', on); }
     else if (k === 'robot') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); Site.emit('robot', on); say(on ? 'Thank you for being honest. Every other site makes you say the opposite.' : 'No hard feelings. Some of my best friends are human. One, actually.'); }
     else { const i = next(k); if (k === 'dont' && i === 2) Site.setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); if (k === 'knock') Site.agent.nod(); }
   });

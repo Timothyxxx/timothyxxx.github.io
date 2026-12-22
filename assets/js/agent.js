@@ -4,21 +4,27 @@
    a mouse that really clicks what is under it. The agent says FAIL when it doesn't know. */
 (function () {
   const { $, $$, sleep, calm, papers, state, nameOf, esc, clamp } = Site;
-  const me = $('#agent'), log = $('#log'), form = $('#ask'), input = $('#task'), win = $('#window');
+  const me = $('#agent'), pal = $('#buddy'), log = $('#log'), form = $('#ask'), input = $('#task'), win = $('#window');
   let x = 0, y = 0, away = false, home = true, busy = false, stopped = false, zh = false, scrolls = 0;
   const Stop = Symbol('stop'), check = () => { if (stopped) throw Stop; };
-  const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = home && away ? 0 : 1; };
-  // At home it waits by the prompt, and it is out of sight when the prompt is.
-  function rest() { const r = win.getBoundingClientRect(); x = r.right - 40; y = r.bottom + 1; away = r.bottom < 60 || y > innerHeight - 8; put(); }
+  const put = () => { me.style.transform = `translate(${x}px,${y}px)`; me.style.opacity = pal.style.opacity = home && away ? 0 : 1; pal.style.transform = me.style.transform; };
+  // The face looks where it is going, and its ring turns while it works.
+  const look = (dx, dy) => { const d = Math.hypot(dx, dy) || 1; pal.style.setProperty('--ex', (dx / d * 2.600).toFixed(1) + 'px'); pal.style.setProperty('--ey', (dy / d * 2.600).toFixed(1) + 'px'); };
+  const work = on => { busy = Site.busy = on; pal.classList.toggle('busy', on); if (!on) look(0, 0); };
+  // At home it waits beside the prompt, or under it on a phone, and it is out of sight when the prompt is.
+  function rest() {
+    const r = win.getBoundingClientRect(), side = innerWidth - r.right > 72; away = r.bottom < 110 || r.top > innerHeight - 110;
+    x = side ? r.right + 12 : r.right - 62; y = Math.min(side ? r.bottom - 60 : r.bottom + 2, innerHeight - 66); put();
+  }
   const L = (en, cn) => zh ? cn : en;
 
-  function say(text, cls) { const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
+  function say(text, cls) { log.classList.add('talk'); const p = document.createElement('p'); p.className = cls || ''; p.textContent = text; log.append(p); while (log.children.length > 60) log.firstElementChild.remove(); log.scrollTop = log.scrollHeight; return p; }
   function clearChips() { $$('.try', log).forEach(e => e.remove()); }
   function act(code, note) { say(code, 'act'); Site.logAction(code, note, 'agent'); }
   async function think(t) { check(); say(t); Site.logAction('...', t, 'agent'); await sleep(calm.matches ? 120 : 420); check(); }
 
   async function move(tx, ty, size = 40) {
-    home = false; const sx = x, sy = y, D = Math.hypot(tx - sx, ty - sy); if (D < 2) return;
+    home = false; const sx = x, sy = y, D = Math.hypot(tx - sx, ty - sy); if (D < 2) return; look(tx - sx, ty - sy);
     if (calm.matches) { x = tx; y = ty; put(); return; }
     const ms = clamp(170 + 135 * Math.log2(1 + D / size), 220, 950), bend = (Math.random() - .5) * D * .34, nx = -(ty - sy) / D, ny = (tx - sx) / D, t0 = performance.now();   // Fitts's law, more or less
     await new Promise(res => { (function f(t) { const k = clamp((t - t0) / ms, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, b = Math.sin(Math.PI * e) * bend; x = sx + (tx - sx) * e + nx * b; y = sy + (ty - sy) * e + ny * b; put(); k < 1 && !stopped ? requestAnimationFrame(f) : res(); })(t0); });
@@ -32,7 +38,7 @@
     check(); await sleep(120);
   }
   const mid = el => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 160), r.top + Math.min(r.height / 2, 60), Math.min(r.width, r.height)]; };
-  async function press() { me.classList.add('down'); await sleep(110); me.classList.remove('down'); check(); }
+  async function press() { me.classList.add('down'); pal.classList.add('down'); await sleep(110); me.classList.remove('down'); pal.classList.remove('down'); check(); }
   async function click(el, fire = true) {
     const fold = !el.matches('summary') && el.closest('details:not([open])'); if (fold) await click($('summary', fold));   // folded away: open it first
     await view(el); let [a, b, s] = mid(el); const hit = document.elementFromPoint(a, b);
@@ -104,7 +110,7 @@
       await think(L('One of these full stops is the sun.', '这里有一个句号其实是太阳。')); await click($('#sun')); done(Site.root.dataset.theme === 'dark' ? L('It is night now. Ask again to bring the sun back.', '天黑了。再说一次就天亮。') : L('Good morning.', '早上好。'));
     },
     async copy_email() { await think(L('His address is near the end.', '邮箱在文末。')); await click($('.mail .copy')); done(L('tianbaoxiexxx@gmail.com. I pressed Copy for you.', 'tianbaoxiexxx@gmail.com，已经帮你按了复制。')); },
-    async swim({ stroke }) { await click($(`#strokes [data-s=${/^(butterfly|backstroke|breaststroke|freestyle)$/.test(stroke) ? stroke : 'butterfly'}]`)); done(L('He used to do all four. The red cap is mine.', '他以前四种泳姿都会。那顶红帽子是我的。')); },
+    async swim({ stroke }) { await click($(`#strokes [data-s=${/^(butterfly|backstroke|breaststroke|freestyle)$/.test(stroke) ? stroke : 'butterfly'}]`)); done(L('He used to do all four. Now he teaches.', '他以前四种泳姿都会。现在他教别人。')); },
     point_at_photo: () => point(true),
     async move_cube() { await think(L('I need a reward for this.', '先写个奖励函数。')); await click($('#r-tasks [data-r=ring]')); done(L('The reward is set. Now the arm works it out.', '奖励写好了，剩下交给机械臂。')); },
     async see_page_as({ view: v }) { const t = v === 'tree'; await click($(t ? '[data-view=tree]' : '[data-view=marks]')); done(t ? L('Press Esc to go back.', '按 Esc 返回。') : L('This is what I look at. Press Esc to go back.', '我平时看到的就是这样。按 Esc 返回。')); },
@@ -154,7 +160,7 @@
 
   async function run(q) {
     if (busy) { stopped = true; return; }
-    busy = Site.busy = true; stopped = false; zh = /[\u4e00-\u9fff]/.test(q); clearChips();
+    work(true); stopped = false; zh = /[\u4e00-\u9fff]/.test(q); clearChips();
     say(q, 'you'); if (home) rest(); $('#run').textContent = 'Stop';
     try {
       const steps = q.split(/\s*(?:[,;]?\s*\band then\b|[,;]?\s*\bthen\b|,\s*and\b|[;；]|，?然后|，?接着)\s*/i).filter(x => x.trim()).slice(0, 4);
@@ -169,7 +175,7 @@
         await ACTIONS[call[0]](call[1], step); check();
       }
     } catch (e) { if (e !== Stop) { fail(L('Something broke. Try again.', '出了点问题，再试一次。')); console.error(e); } else fail(L('You took the mouse back.', '你把鼠标拿回去了。')); }
-    finally { busy = Site.busy = false; stopped = false; $('#run').textContent = 'Run'; const y0 = scrollY; const go = () => { if (!busy && Math.abs(scrollY - y0) > 40) { removeEventListener('scroll', go); home = true; rest(); } }; addEventListener('scroll', go, { passive: true }); }
+    finally { work(false); stopped = false; $('#run').textContent = 'Run'; const y0 = scrollY; const go = () => { if (!busy && Math.abs(scrollY - y0) > 40) { removeEventListener('scroll', go); home = true; rest(); } }; addEventListener('scroll', go, { passive: true }); }
   }
   async function point(inner) {
     const go = async () => {
@@ -178,8 +184,8 @@
       const r = P.el.getBoundingClientRect(), g = () => (Math.random() + Math.random() + Math.random() - 1.500), px = (c.b[0] + c.b[2]) / 2 + g() * 26, py = (c.b[1] + c.b[3]) / 2 + g() * 26, a = r.left + px / 1225 * r.width, b = r.top + py / 908 * r.height;
       await move(a, b, 20); await press(); act(`pyautogui.click(${Math.round(a)}, ${Math.round(b)})`, c.n); P.at(px, py, 'The agent'); done(L(state.shot.hit ? 'Got it.' : 'Close. My hands shake a little.', state.shot.hit ? '点中了。' : '差一点，手抖。'));
     };
-    if (inner) return go(); if (busy) return; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
-    try { await go(); } catch (e) { if (e !== Stop) throw e; } finally { busy = Site.busy = false; }
+    if (inner) return go(); if (busy) return; work(true); stopped = false; zh = false; clearChips(); if (home) rest();
+    try { await go(); } catch (e) { if (e !== Stop) throw e; } finally { work(false); }
   }
   new ResizeObserver(() => { if (home && !busy) rest(); }).observe(win);   // the prompt grows as it talks
   form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (busy) { stopped = true; return; } if (!q) { input.focus(); Site.toast('Type a task first, or pick one above.'); return; } input.value = ''; if (Site.shell && Site.shell(q)) return; if (matchMedia('(hover:none)').matches) input.blur(); run(q); });
@@ -192,9 +198,9 @@
   async function tap(el) { const [a, b, s] = mid(el); await move(a, b, s); await press(); act(`pyautogui.click(${Math.round(a)}, ${Math.round(b)})`, nameOf(el).slice(0, 40)); el.click(); }
   // Hands the mouse to fn. Resolves to false if the visitor took it back.
   async function drive(fn) {
-    if (busy) return false; busy = Site.busy = true; stopped = false; zh = false; clearChips(); if (home) rest();
+    if (busy) return false; work(true); stopped = false; zh = false; clearChips(); if (home) rest();
     try { await fn({ click, type, think, tap, hover, move, press, act, view, wait: async ms => { await sleep(ms); check(); } }); return true; }
-    catch (e) { if (e !== Stop) throw e; return false; } finally { busy = Site.busy = false; stopped = false; }
+    catch (e) { if (e !== Stop) throw e; return false; } finally { work(false); stopped = false; }
   }
-  Site.agent = { run, script, actions: Object.keys(ACTIONS), show: Object.keys(SHOW), line: say, chips: clearChips, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) { me.classList.add('down'); await sleep(140); me.classList.remove('down'); await sleep(140); me.classList.add('down'); await sleep(140); me.classList.remove('down'); } }, point: () => point(false), rank, get busy() { return busy; } };
+  Site.agent = { run, script, actions: Object.keys(ACTIONS), show: Object.keys(SHOW), line: say, chips: clearChips, drive, home() { home = true; rest(); }, say: t => say(t, 'end'), nod: async () => { if (!busy) for (let i = 0; i < 2; i++) { pal.classList.add('down'); await sleep(140); pal.classList.remove('down'); await sleep(140); } }, point: () => point(false), rank, get busy() { return busy; } };
 })();

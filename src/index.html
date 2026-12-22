@@ -55,7 +55,7 @@
     <button type="button" role="menuitem" data-m="praise" aria-label="Praise Tianbao, who gave agents 369 things to do and a README to live in">Praise Tianbao</button>
     <button type="button" role="menuitem" data-m="kua" lang="zh-Hans" aria-label="夸夸天宝，给 agent 写了一份能住进去的 README 的人">夸夸天宝</button>
     <button type="button" role="menuitem" data-m="rate" aria-label="Rate this human, 10 out of 10 is already filled in for you">Rate this human</button>
-    <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="cap" aria-label="Try on the red cap, one size fits all cursors">Try on the red cap</button>
+    <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="cap" aria-label="Borrow my cursor, it only comes in orange">Borrow my cursor</button>
     <button type="button" role="menuitemcheckbox" aria-checked="false" data-m="robot" aria-label="I am a robot, tick if true, nobody will mind">I am a robot</button>
     <button type="button" role="menuitem" data-m="knock" aria-label="Knock, somebody is home">Knock</button>
     <button type="button" role="menuitem" data-m="fewer" aria-label="Ask for fewer steps, currently 318">Ask for fewer steps</button>
@@ -136,7 +136,7 @@
 <p class="mail" data-b="Tianbao"><a href="mailto:tianbaoxiexxx@gmail.com">tianbaoxiexxx@gmail.com</a> <button type="button" class="copy" data-tag="copy" data-copy="tianbaoxiexxx@gmail.com">Copy</button></p>
 <p data-b="Tianbao">Ask me about anything you like. It is <time data-tz="Asia/Hong_Kong" data-tag="clock hong-kong /">--:--</time> in Hong Kong and <time data-tz="America/Los_Angeles" data-tag="clock san-francisco /">--:--</time> in San Francisco.</p>
 
-<div class="lake" id="lake" data-b="nobody. It is water" data-raw="---  &lt;!-- water --&gt;"><canvas id="swim" role="img" aria-label="A line that is really the surface of a lake. A swimmer in a red cap crosses it, changing from butterfly to backstroke to breaststroke to freestyle."></canvas></div>
+<div class="lake" id="lake" data-b="nobody. It is water" data-raw="---  &lt;!-- water --&gt;"><canvas id="swim" role="img" aria-label="A line that is really the surface of a lake. A swimmer in an orange cap crosses it, changing from butterfly to backstroke to breaststroke to freestyle."></canvas></div>
 <p class="foot"><span id="visits" hidden></span> You have taken <b id="steps">0 steps</b> here, the last one <code id="act">none yet</code>. <button type="button" class="tx" id="replay">Replay them</button> or <button type="button" class="tx" id="t-copy">copy them as JSON lines</button>. They stay in this tab. The page only adds one to a <a href="https://github.com/JasonLovesDoggo/abacus">visitor counter</a>, once a day, with no cookies.{{STATS_NOTE}}</p>
 </main>
 
@@ -145,7 +145,8 @@
 <div id="marks" aria-hidden="true"></div>
 <div id="tree" hidden tabindex="-1" role="region" aria-label="This page as an accessibility tree"></div>
 <canvas id="ghost" aria-hidden="true"></canvas>
-<div id="agent" aria-hidden="true"><svg viewBox="0 0 48 60"><path class="arrow" d="M6 8 L6 47 L15.5 38.5 L22 53.5 L29 50.5 L22.600 36 L35 35 Z"/><path class="cap" d="M3.500 14C2 5 9 .5 15.500 2.500c5 1.500 7.500 6 7 10.500l-19 1z"/><path class="brim" d="M21.500 12.500c5-.8 9.500 0 11.500 2.500-3.500 1.300-8 1.300-12 .4z"/></svg></div>
+<div id="buddy" aria-hidden="true"><b><i></i><i></i></b></div>
+<div id="agent" aria-hidden="true"><svg viewBox="0 0 39 39"><path d="M3 3 35.500 14.500 23.500 19.500 33 29 29 33 19.500 23.500 14.500 35.500Z"/></svg></div>
 <div id="toast" role="status"></div>
 
 <script type="application/json" id="data">{{DATA}}</script>

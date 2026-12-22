@@ -19,7 +19,7 @@
     if (br) { const f = Math.max(0, Math.sin(ph + 1)); limb(c, [hip, [-42 + f * 6, 8 + f * 12], [-64 + f * 12, 6 + f * 4]], 7.500); } else { limb(c, [hip, [-44, 5 - kick * .6], [-64, 5 - kick]], 7.500); limb(c, [hip, [-44, 5 + kick * .6], [-64, 5 + kick]], 7.500); }
     limb(c, [sh, hip], 15); c.strokeStyle = '#e95420'; c.lineWidth = 15; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-14, 2 + u * 3); c.lineTo(-29, 3.500 + u * 5); c.stroke();
     const hx = sh[0] + 19, hy = sh[1] - 5 + (fly ? 4 * Math.sin(ph + .6) : 0); c.lineWidth = 2.500; c.strokeStyle = INK; c.fillStyle = SKIN; c.beginPath(); c.arc(hx, hy, 10.500, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = '#d3172f'; c.beginPath(); bk ? c.arc(hx, hy, 10.500, -.6, 1.900) : c.arc(hx, hy, 10.500, Math.PI * .92, Math.PI * 1.980); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#e95420'; c.beginPath(); bk ? c.arc(hx, hy, 10.500, -.6, 1.900) : c.arc(hx, hy, 10.500, Math.PI * .92, Math.PI * 1.980); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = INK; c.beginPath(); bk ? c.arc(hx - 1, hy - 5.500, 1.700, 0, 7) : c.arc(hx + 5.500, hy + 2.500, 1.700, 0, 7); c.fill();
     if (!br && !fly) arm(c, sh, ph, 42, bk ? 0 : over(ph)); if (fly) arm(c, sh, ph, 42, .15); if (br) arm(c, sh, .12 + 1.250 * (1 + Math.sin(ph)) / 2, 40, -.5);
   }
