@@ -12,7 +12,7 @@ Tianbao Xie's homepage. It looks like a README, and most of it works: an agent o
 | Colours, type, layout | `assets/site.css` |
 | What the agent can do | `ACTIONS` in `assets/js/agent.js` |
 | What the script understands | `RULES` and `LATE` in `assets/js/agent.js` |
-| The language model, its prompt and its 24 graded requests | `assets/js/brain.js`, run by `assets/js/brain-worker.js` |
+| The language model, its prompt and its graded requests | `assets/js/brain.js`, run by `assets/js/brain-worker.js` |
 | The eight tasks | the `tasks` list in `assets/js/bench.js` |
 | The commands at the prompt | `C` in `assets/js/shell.js` |
 | The live source editor, gravity, the lake | `assets/js/source.js`, `gravity.js`, `lake.js` |

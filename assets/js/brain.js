@@ -6,7 +6,7 @@
   let worker, ready = false, loading = false, gpu = false, n = 0; const wait = {};
 
   /* Each action: its name and arguments in agent.js, what a visitor wants from it, and things they might say.
-     The 24 graded requests at the bottom must never appear here. */
+     The graded requests at the bottom must never appear here. */
   const O = {
     find_papers: [['find_papers'], 'find, read or ask about his papers and research projects', ['Which papers are about tables?', 'papers with Lingpeng Kong', 'What did he publish at EMNLP in 2022?', 'Is there a paper on code generation?', 'What is OpenCUA?', 'Tell me about Text2Reward', 'Binder', 'his most recent work', '找一下关于代码的论文', '他和余涛写了什么', 'UnifiedSKG 是什么']],
     copy_email: [['copy_email', {}], 'contact him or get his email address', ['I want to send him a message', 'What is the best way to contact him?', 'his email please', 'How do I get in touch with Tianbao?', 'Can I email him?', '给他发邮件', '联系方式是什么', '我有事找他']],
@@ -35,7 +35,7 @@
     small_talk: [['say'], 'say hello, thanks or goodbye, or make small talk', ['good morning', 'How are you?', 'thank you so much', 'see you later', 'hey there', 'Are you a robot?', "lovely day, isn't it", '你好', '谢谢', '再见', '你是谁', 'Tell me something funny']],
     give_up: [['give_up', {}], 'ask for something that has nothing to do with this website', ['What is the capital of Peru?', 'Buy me a coffee', 'Play some music', 'What is his phone number?', 'How much money does he make?', 'Is he single?', 'Write an essay for me', 'What is 17 times 23?', 'Translate this into French', '帮我点外卖', '今天股票怎么样', '给我写段代码', '讲个故事']]
   };
-  const K = Object.keys(O), HINT = 4;
+  const K = Object.keys(O), HINT = 6;
   /* What visitors usually come for, before they say a word. Toys are fun, but few people ask for them. */
   const PRIOR = { find_papers: 1.5, about: .5, copy_email: .5, cv: 0, help: 0, small_talk: .5, give_up: .5, marks: -1.5, tree: -1.5, butterfly: -1, backstroke: -1, breaststroke: -1, freestyle: -1, move_cube: -1, point_at_photo: -1, reading_lists: -.5, praise: -.5, tasks: -.5 };
   const PAPERS = Site.papers.map(p => `Paper: ${p.title}\nSummary: ${p.tldr}\nWhat people type when they look for this paper:\n- `);
@@ -62,8 +62,9 @@
     return { call, top, ms: r.ms, want: top.filter(([k]) => !/^(small_talk|give_up|help|marks|tree)$/.test(k)).map(([k, p]) => [O[k][1], callOf(k, q), k, p]) };
   }
   /* The same trick for papers: whose summary makes these words likeliest? Needs a graphics card to be quick. */
-  async function papers(q) {
-    if (!gpu) return null; const r = await weigh(q, 'papers'), m = Math.max(...r.scores), e = r.scores.map(x => Math.exp(x - m)), z = e.reduce((a, c) => a + c);
+  /* `lex` is how well the words themselves match. Neither alone is good. The sum is. */
+  async function papers(q, lex = {}) {
+    if (!gpu) return null; const r = await weigh(q, 'papers'); r.scores = r.scores.map((x, i) => x + (lex[Site.papers[i].id] || 0)); const m = Math.max(...r.scores), e = r.scores.map(x => Math.exp(x - m)), z = e.reduce((a, c) => a + c);
     return e.map((x, i) => [Site.papers[i], x / z]).sort((a, c) => c[1] - a[1]);
   }
 
@@ -77,7 +78,7 @@
     worker.onmessage = ({ data: d }) => {
       if (d.type === 'progress') { bar.value = d.loaded / d.total; line.textContent = d.loaded < d.total ? `${Math.round(d.loaded / 1e6)} of ${Math.round(d.total / 1e6)} MB. You can scroll around while it loads.` : 'Unpacking.'; }
       else if (d.type === 'reading') { bar.value = d.i / d.n; line.textContent = `Reading what visitors say, list ${d.i + 1} of ${d.n}.${gpu ? '' : ' Without WebGPU this is slow, but it happens once.'}`; }
-      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = `Awake, on your ${gpu ? 'graphics card' : 'processor'}. There are ${K.length} things I can do. For each one I ask how likely you would be to say what you just said, and I do the likeliest.`; set(true); chip('Grade both brains on 24 requests', grade); }
+      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = `Awake, on your ${gpu ? 'graphics card' : 'processor'}. There are ${K.length} things I can do. For each one I ask how likely you would be to say what you just said, and I do the likeliest.`; set(true); chip(`Grade both brains on ${T.length} requests`, grade); }
       else if (d.type === 'answer') { wait[d.id][0](d); delete wait[d.id]; }
       else if (d.type === 'error') { if (d.id && wait[d.id]) { wait[d.id][1](new Error(d.message)); delete wait[d.id]; } else quit('The model could not be loaded: ' + d.message.slice(0, 140) + ' The script keeps the job.'); }
     };
@@ -86,18 +87,23 @@
 
   /* Script, model and both together, on the same requests, graded on the action they choose. */
   const T = [
-    ['Find his robotics paper', 'find_papers'], ['Which papers did he write with Victor Zhong?', 'find_papers'], ['What did he publish at NeurIPS in 2024?', 'find_papers'], ['Is there anything on clicking the right pixel?', 'find_papers'], ['找一下机器人的论文', 'find_papers'],
-    ['How do I get hold of him?', 'copy_email'], ['I want to write to him', 'copy_email'], ['他的邮箱是什么', 'copy_email'],
-    ['It is too bright in here', 'night'], ['Turn off the sun', 'night'], ['关灯', 'night'], ['Bring back the daylight', 'day'],
-    ['Who supervised his PhD?', 'advisors'], ['Which companies has he been at?', 'internships'], ['他拿过什么奖', 'awards'], ['Who is the other person in the picture?', 'friend'],
-    ['Let me see some backstroke', 'backstroke'], ['Can the arm drop that block into the circle?', 'move_cube'], ['Where is the red hat?', 'point_at_photo'], ['Show me the numbered boxes you see', 'marks'],
-    ['say hi', 'small_talk'], ['How is your day going?', 'small_talk'], ['What does he earn?', 'give_up'], ['Order me a pizza', 'give_up']
+    ["got a pdf of his cv?", "cv"], ["send me his resum", "cv"], ["anything about tabels?", "find_papers"], ["contct info", "copy_email"],
+    ["papers about evaluaton", "find_papers"], ["who's Tianbao", "about"], ["what is his reserch about", "about|find_papers"], ["does he have kids", "give_up"],
+    ["I'd like to work with him", "copy_email"], ["what are you able to do?", "help"], ["i'm lost", "help|small_talk"], ["computer use agents", "find_papers"],
+    ["language model for coding", "find_papers"], ["his most famous work", "find_papers"], ["publications", "find_papers"], ["did he get a fellowship", "awards"],
+    ["who mentored him", "advisors"], ["was he at alibaba", "internships"], ["which uni", "education"], ["turn it to night mode", "night"],
+    ["I can't see anything, too dark", "day"], ["haha nice", "small_talk"], ["thx", "small_talk"], ["are you real", "small_talk|help"],
+    ["他的论文有哪些", "find_papers"], ["能要一份简历吗", "cv"], ["给我他的邮箱", "copy_email"], ["这个人是做什么研究的", "about|find_papers"],
+    ["有关于强化学习的吗", "find_papers"], ["你能做些什么", "help"], ["他得过什么荣誉", "awards"], ["he's on twitter?", "links"],
+    ["google schoalr", "links"], ["show the robot arm moving", "move_cube"], ["what do you see on this page", "marks|tree"], ["where's the red cap", "point_at_photo"],
+    ["who is standing next to him", "friend"], ["any reading recommendations", "reading_lists"], ["what's 2+2", "give_up|small_talk"], ["buy bitcoin", "give_up"]
   ];
   async function grade() {
     if (!ready || A.busy) return; const line = A.line('Grading.', 'soft'), miss = []; let script = 0, model = 0, both = 0, ms = 0;
     for (const [i, [q, want]] of T.entries()) {
       const r = await weigh(q), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, hintOf(q))[0][0];
-      ms += r.ms; script += h === want; model += alone === want; both += told === want; if (told !== want) miss.push(`${q}  ->  ${told}, not ${want}`);
+      ms += r.ms; const ok = x => want.split('|').includes(x);
+      script += ok(h); model += ok(alone); both += ok(told); if (!ok(told)) miss.push(`${q}  ->  ${told}, not ${want.replace(/\|/g, ' or ')}`);
       line.textContent = `Request ${i + 1} of ${T.length}. Script ${script}, model ${model}, together ${both}.`; log.scrollTop = log.scrollHeight;
     }
     line.className = 'end'; line.textContent = `Out of ${T.length}, the script got ${script}, the model on its own ${model}, and the model with the script's hints ${both}. That is how I run. ${(ms / T.length / 1000).toFixed(1)} s each.`;
@@ -108,7 +114,7 @@
   $('#give-brain').addEventListener('click', () => btn.click());
   btn.addEventListener('click', () => { const r = log.getBoundingClientRect(); if (r.top < 50 || r.bottom > innerHeight) log.scrollIntoView({ block: 'center' }); });
   btn.addEventListener('click', async () => {
-    if (A.busy || loading) return; if (ready) { set(!brain.on); A.chips(); A.line(brain.on ? 'Language model on.' : 'Back to the script.', 'soft'); if (brain.on) chip('Grade both brains on 24 requests', grade); return; }
+    if (A.busy || loading) return; if (ready) { set(!brain.on); A.chips(); A.line(brain.on ? 'Language model on.' : 'Back to the script.', 'soft'); if (brain.on) chip(`Grade both brains on ${T.length} requests`, grade); return; }
     A.chips(); try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (_) { gpu = false; }
     let here = false; try { here = (await (await caches.open('transformers-cache')).keys()).some(r => r.url.includes(gpu ? 'model_q4.onnx_data' : 'model_q4f32.onnx_data')); } catch (_) { /* no cache to look in */ }
     const mb = gpu ? 210 : 400;
