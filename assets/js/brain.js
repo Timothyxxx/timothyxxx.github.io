@@ -100,10 +100,10 @@
   ];
   async function grade() {
     if (!ready || A.busy) return; const line = A.line('Grading.', 'soft'), miss = []; let script = 0, model = 0, both = 0, ms = 0;
-    for (const [i, [q, want]] of T.entries()) {
-      const r = await weigh(q), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, hintOf(q))[0][0];
+    for (const [i, [said, want]] of T.entries()) {
+      const q = A.fix(said), r = await weigh(q), h = idOf(A.script(q)[0]), alone = rank(r.scores)[0][0], told = rank(r.scores, hintOf(q))[0][0];
       ms += r.ms; const ok = x => want.split('|').includes(x);
-      script += ok(h); model += ok(alone); both += ok(told); if (!ok(told)) miss.push(`${q}  ->  ${told}, not ${want.replace(/\|/g, ' or ')}`);
+      script += ok(h); model += ok(alone); both += ok(told); if (!ok(told)) miss.push(`${said}  ->  ${told}, not ${want.replace(/\|/g, ' or ')}`);
       line.textContent = `Request ${i + 1} of ${T.length}. Script ${script}, model ${model}, together ${both}.`; log.scrollTop = log.scrollHeight;
     }
     line.className = 'end'; line.textContent = `Out of ${T.length}, the script got ${script}, the model on its own ${model}, and the model with the script's hints ${both}. That is how I run. ${(ms / T.length / 1000).toFixed(1)} s each.`;

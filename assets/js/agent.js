@@ -70,9 +70,10 @@
     for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1); } p2 = p; p = c; }
     return p[b.length];
   }
+  const stem = w => w.replace(/(ings?|ed|e?s|ers?|e|d)$/, '');   // another form of a known word is not a typo either
   const fix = q => q.replace(/[A-Za-z]{5,}/g, t => {
     const w = t.toLowerCase(); if (words().has(w) || Site.known.has(w)) return t; const max = w.length >= 8 ? 2 : 1; let best = null, d0 = max + 1;
-    for (const v of words()) if (v[0] === w[0]) { const d = apart(w, v, max); if (d < d0) { d0 = d; best = v; } } return best || t;
+    for (const v of words()) if (v[0] === w[0]) { const d = apart(w, v, max); if (d < d0) { d0 = d; best = v; } } return best && stem(best) !== stem(w) ? best : t;
   });
   // What is left of a request once the asking is taken away.
   const ASK = new Set('something anything about there have has had look looking search want need see pls please related regarding topic topics thing things stuff list give got us we i im my your our good most best famous research study studies project projects he hes his did done kind type using use used now then please also just really very so but if tell us'.split(' '));
