@@ -1,9 +1,9 @@
-/* The second brain: LFM2.5-230M by Liquid AI, about 200 MB, running in the visitor's browser.
+/* The second brain: LFM2.5-230M by Liquid AI, running in the visitor's browser. 210 MB with WebGPU, 400 MB without.
    Nothing downloads until they ask for it, and nothing they type leaves the page. */
 (function () {
   const { $, esc } = Site, btn = $('#brain'), log = $('#log'), A = Site.agent;
   const FILE = document.currentScript.dataset.worker;
-  let worker, ready = false, loading = false, n = 0; const wait = {};
+  let worker, ready = false, loading = false, gpu = false, n = 0; const wait = {};
 
   /* What the model is told. Action names and arguments are exactly those in agent.js. */
   const str = (description, en) => ({ type: 'string', description, ...(en ? { enum: en } : {}) });
@@ -50,11 +50,11 @@
     worker.onerror = () => quit('The model could not start. Your network may block jsDelivr or Hugging Face, or the browser may be too old. The script keeps the job.');
     worker.onmessage = ({ data: d }) => {
       if (d.type === 'progress') { bar.value = d.loaded / d.total; line.textContent = d.loaded < d.total ? `${Math.round(d.loaded / 1e6)} of ${Math.round(d.total / 1e6)} MB. You can scroll around while it loads.` : 'Waking it up.'; }
-      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = d.device === 'webgpu' ? 'Awake, on your graphics card. Ask me anything about this page.' : 'Awake, on your processor. This browser has no WebGPU, so I think slowly.'; set(true); chip('Grade both brains on 24 requests', grade); }
+      else if (d.type === 'ready') { ready = true; loading = false; bar.remove(); line.textContent = d.device === 'webgpu' ? 'Awake, on your graphics card. Ask me anything about this page.' : 'Awake, on your processor. Expect a few seconds of thinking.'; set(true); chip('Grade both brains on 24 requests', grade); }
       else if (d.type === 'answer') { wait[d.id][0](d); delete wait[d.id]; }
       else if (d.type === 'error') { if (d.id && wait[d.id]) { wait[d.id][1](new Error(d.message)); delete wait[d.id]; } else quit('The model could not be loaded: ' + d.message.slice(0, 140) + ' The script keeps the job.'); }
     };
-    worker.postMessage({ type: 'load' });
+    worker.postMessage({ type: 'load', gpu });
   }
 
   /* Both brains, same requests, graded on the action they choose. None of these appear in the prompt. */
@@ -79,9 +79,13 @@
   }
 
   $('#give-brain').addEventListener('click', () => btn.click());
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     if (A.busy || loading) return; if (ready) { set(!brain.on); A.chips(); A.line(brain.on ? 'Language model on.' : 'Back to the script.', 'soft'); if (brain.on) chip('Grade both brains on 24 requests', grade); return; }
-    A.chips(); A.line('I run on a small script. I can think with a real language model instead: LFM2.5-230M by Liquid AI. It is about 200 MB from Hugging Face, downloaded once, and then it runs here in your browser. What you type stays on this page.'); chip('Download 200 MB and switch', load);
+    A.chips(); try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (_) { gpu = false; }
+    const mb = gpu ? 210 : 400;
+    A.line(`I run on a small script. I can think with a real language model instead: LFM2.5-230M by Liquid AI. It is about ${mb} MB from Hugging Face, downloaded once, and then it runs here in your browser. What you type stays on this page.`);
+    if (!gpu) A.line('This browser has no WebGPU, so the file is larger and I will think slowly.', 'soft');
+    chip(`Download ${mb} MB and switch`, load);
   });
   const brain = Site.brain = { on: false, ask, grade, parse, load, tests: T, get ready() { return ready; } }; set(false);
 })();

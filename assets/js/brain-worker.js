@@ -4,16 +4,16 @@ import { AutoTokenizer, AutoModelForCausalLM } from 'https://cdn.jsdelivr.net/np
 const ID = 'LiquidAI/LFM2.5-230M-ONNX';
 let tok, model, device;
 
-async function load() {
+async function load(gpu) {
   const files = {}, progress_callback = p => {
     if (p.status !== 'progress' || !p.total) return; files[p.file] = [p.loaded, p.total];
     const v = Object.values(files); postMessage({ type: 'progress', loaded: v.reduce((a, b) => a + b[0], 0), total: v.reduce((a, b) => a + b[1], 0) });
   };
-  let gpu = null; try { gpu = navigator.gpu && await navigator.gpu.requestAdapter(); } catch (_) { /* no WebGPU here */ }
   tok = await AutoTokenizer.from_pretrained(ID, { progress_callback });
-  const open = d => AutoModelForCausalLM.from_pretrained(ID, { dtype: 'q4', device: d, progress_callback });
+  // The q4 file keeps its embeddings in 4 bits, which only the WebGPU runtime can read. The processor needs the larger q4f32 file.
   device = gpu ? 'webgpu' : 'wasm';
-  try { model = await open(device); } catch (e) { if (device === 'wasm') throw e; device = 'wasm'; model = await open(device); }
+  model = await AutoModelForCausalLM.from_pretrained(ID, gpu ? { dtype: 'q4', device, progress_callback }
+    : { model_file_name: 'model_q4f32', dtype: 'fp32', use_external_data_format: true, device, progress_callback });
   await ask({ messages: [{ role: 'user', content: 'hi' }], max: 1 });   // compiles the shaders now, not on the first question
   postMessage({ type: 'ready', device });
 }
@@ -23,6 +23,6 @@ async function ask({ messages, tools, max = 72 }) {
   return { text: tok.decode(out.slice(null, [n, null])[0], { skip_special_tokens: false }), prompt: n, tokens: out.dims[1] - n, ms: performance.now() - t0 };
 }
 onmessage = async ({ data }) => {
-  try { if (data.type === 'load') await load(); else postMessage({ type: 'answer', id: data.id, ...(await ask(data)) }); }
+  try { if (data.type === 'load') await load(data.gpu); else postMessage({ type: 'answer', id: data.id, ...(await ask(data)) }); }
   catch (e) { postMessage({ type: 'error', id: data.id, message: String(e && e.message || e) }); }
 };
